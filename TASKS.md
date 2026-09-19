@@ -1,0 +1,57 @@
+﻿# 📋 SwingInterceptor — Granular Task Tracker
+
+This file tracks every atomic task, test status, and implementation detail across sessions.
+
+---
+
+## Phase 1: Foundations & Architecture
+- [x] **TASK-001**: Initialize Git repository and `.gitignore`.
+- [x] **TASK-002**: Create multi-session documentation (`ROADMAP.md`, `STATE.md`, `TASKS.md`, `DECISIONS.md`).
+- [x] **TASK-003**: Create `requirements.txt` with verified dependency versions.
+- [x] **TASK-004**: Implement `src/config.py` using Pydantic Settings v2.
+- [x] **TASK-005**: Create `.env.example` template with full documentation of variables.
+- [x] **TASK-006**: Implement `src/database.py` with SQLite WAL mode and tables (`bars`, `watchlists`, `signals`, `paper_trades`, `telemetry`).
+- [x] **TASK-007**: Implement test suite for Config & Database (`tests/test_config.py`, `tests/test_database.py`).
+- [x] **TASK-008**: Create initial atomic Git commit.
+
+---
+
+## Phase 2: Market Data & Multi-Timeframe Technical Engine (Next Up)
+- [ ] **TASK-009**: Implement Webull OpenAPI client adapter (`src/data/webull_client.py`) with mock fallback for testing.
+- [ ] **TASK-010**: Implement Yahoo Finance adapter (`src/data/yfinance_client.py`) for financials, news, and fallback bars.
+- [ ] **TASK-011**: Build Multi-Timeframe Technical Engine (`src/analysis/technical.py`) computing EMA 9/20/50/200, ATR-14, RSI-14, MACD, and RVOL across 1h, 4h, 1d, 1w.
+- [ ] **TASK-012**: Implement EMA 200 Multi-Timeframe Bounce Setup (`src/analysis/setups/ema200_bounce.py`).
+- [ ] **TASK-013**: Implement Support/Resistance & Trend Pullback Setups (`src/analysis/setups/pullback.py`).
+- [ ] **TASK-014**: Write comprehensive unit tests for all technical indicators and setups.
+
+---
+
+## Phase 3: Fundamentals, Earnings & Sector Analysis
+- [ ] **TASK-015**: Build Fundamental Quality Evaluator (`src/analysis/fundamentals.py`).
+- [ ] **TASK-016**: Build Earnings Overreaction Dip Detector (`src/analysis/earnings.py`).
+- [ ] **TASK-017**: Build Sector & Industry Momentum Analyzer (`src/analysis/sector.py`).
+- [ ] **TASK-018**: Write unit tests for fundamental, earnings, and sector analyzers.
+
+---
+
+## Phase 4: Local Neural Forecaster & AI Conviction Gate
+- [ ] **TASK-019**: Implement Kronos Predictor Engine (`src/ai/kronos.py`) with dual mode (PyTorch foundation model or Statistical Monte Carlo).
+- [ ] **TASK-020**: Implement DeepSeek API LLM Validator (`src/ai/validator.py`) with strict JSON schema.
+- [ ] **TASK-021**: Build AI Conviction Gate synthesizing technicals, fundamentals, sector tides, and Kronos metrics.
+- [ ] **TASK-022**: Write unit tests for Kronos and AI Validator with mocked responses.
+
+---
+
+## Phase 5: High-Capital Position Sizing & Discord Alerts
+- [ ] **TASK-023**: Build High-Capital Position Sizing Engine (`src/risk/sizing.py`) for $100k-$300k positions targeting $5k-$10k profit.
+- [ ] **TASK-024**: Implement Discord Webhook Rich Embed Dispatcher (`src/alerts/discord.py`).
+- [ ] **TASK-025**: Implement Paper Trading Journal & Position Tracker (`src/execution/paper.py`).
+- [ ] **TASK-026**: Write unit tests for risk sizing, Discord embed formatting, and paper trading calculations.
+
+---
+
+## Phase 6: Continuous Monitoring Scheduler & CLI
+- [ ] **TASK-027**: Implement async monitoring daemon (`src/monitor/daemon.py`) with 1h, 4h, and 1d schedules.
+- [ ] **TASK-028**: Build unified CLI (`src/cli.py`) for on-demand analysis and daemon execution.
+- [ ] **TASK-029**: Full end-to-end integration tests.
+- [ ] **TASK-030**: Complete project README and operational runbook.
