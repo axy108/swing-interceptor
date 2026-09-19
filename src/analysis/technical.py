@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 from typing import Dict, Any, Optional, Tuple
 import numpy as np
 import pandas as pd
@@ -113,16 +113,29 @@ class MultiTimeframeAnalyzer:
             close_w = float(curr_w['close'])
             ema_50_w = float(curr_w.get('ema_50', 0))
             ema_200_w = float(curr_w.get('ema_200', 0))
-            
+
+            if ema_200_w > 0:
+                diff_200w = close_w - ema_200_w
+                pct_200w = (abs(diff_200w) / ema_200_w) * 100
+                rel_200w = f"{pct_200w:.1f}% {'ABOVE' if diff_200w >= 0 else 'BELOW'} 200W-EMA (${ema_200_w:.2f})"
+            else:
+                rel_200w = ""
+
             if ema_200_w > 0 and abs(close_w - ema_200_w) / ema_200_w <= 0.03:
                 alignment["at_200_ema_weekly"] = True
                 score += 2
-                alignment["weekly_trend"] = "TESTING_200_WEMA"
+                alignment["weekly_trend"] = f"TESTING_200_WEMA (${ema_200_w:.2f})"
             elif ema_50_w > 0 and close_w >= ema_50_w:
-                alignment["weekly_trend"] = "BULLISH_UPTREND"
                 score += 2
+                if rel_200w:
+                    alignment["weekly_trend"] = f"BULLISH_UPTREND ({rel_200w}, Above 50W-EMA ${ema_50_w:.2f})"
+                else:
+                    alignment["weekly_trend"] = f"BULLISH_UPTREND (Above 50W-EMA ${ema_50_w:.2f})"
+            elif ema_200_w > 0 and close_w >= ema_200_w:
+                alignment["weekly_trend"] = f"PULLBACK ({rel_200w}, Below 50W-EMA ${ema_50_w:.2f})"
+                score += 1
             else:
-                alignment["weekly_trend"] = "PULLBACK / CONSOLIDATION"
+                alignment["weekly_trend"] = f"PULLBACK / CONSOLIDATION ({rel_200w})" if rel_200w else "PULLBACK / CONSOLIDATION"
                 score += 1
 
         # 2. Daily Chart (Primary Swing Structure & 200 EMA Test)
@@ -133,18 +146,21 @@ class MultiTimeframeAnalyzer:
             ema_200_d = float(curr_d.get('ema_200', 0))
             atr_d = float(curr_d.get('atr_14', close_d * 0.02))
             rsi_d = float(curr_d.get('rsi_14', 50))
-            
+
             if ema_200_d > 0:
-                dist_to_ema200 = abs(close_d - ema_200_d) / ema_200_d
+                diff_d = close_d - ema_200_d
+                pct_dist = (abs(diff_d) / ema_200_d) * 100
+                position_str = f"{pct_dist:.1f}% {'ABOVE' if diff_d >= 0 else 'BELOW'} 200 EMA (Price: ${close_d:.2f} vs EMA200: ${ema_200_d:.2f})"
+
                 if curr_d['low'] <= ema_200_d + 1.2 * atr_d and close_d >= ema_200_d * 0.99:
                     alignment["at_200_ema_daily"] = True
-                    alignment["daily_context"] = "200_EMA_BOUNCE_ZONE"
+                    alignment["daily_context"] = f"200_EMA_BOUNCE_ZONE ({position_str})"
                     score += 3
                 elif close_d > ema_200_d and 40 <= rsi_d <= 58:
-                    alignment["daily_context"] = "HEALTHY_HTF_PULLBACK"
+                    alignment["daily_context"] = f"HEALTHY_HTF_PULLBACK ({position_str})"
                     score += 2
                 else:
-                    alignment["daily_context"] = f"Distance to 200 EMA: {dist_to_ema200*100:.1f}%"
+                    alignment["daily_context"] = position_str
                     score += 1
 
         # 3. 4-Hour Chart (Structural Turning Point)

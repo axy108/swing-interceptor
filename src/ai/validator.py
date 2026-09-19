@@ -1,4 +1,4 @@
-﻿import json
+import json
 import time
 import logging
 from typing import Dict, Any, Optional
@@ -69,9 +69,10 @@ class DeepSeekAIValidator:
         recent_bars_str = ""
         for b in recent_bars[-5:]:
             t_str = str(b.get("timestamp", ""))
+            ema200_val = f" | EMA200: {b.get('ema_200'):.2f}" if b.get('ema_200') else ""
             recent_bars_str += (
                 f"Time: {t_str} | O: {b.get('open'):.2f} | H: {b.get('high'):.2f} | "
-                f"L: {b.get('low'):.2f} | C: {b.get('close'):.2f} | V: {b.get('volume')}\n"
+                f"L: {b.get('low'):.2f} | C: {b.get('close'):.2f}{ema200_val} | V: {b.get('volume')}\n"
             )
 
         prompt = f"""
@@ -106,12 +107,13 @@ Your objective is to capture $5,000 to $10,000 profit (~2.0% to 5.0% gain) over 
 3. Specify suggested_entry, suggested_stop_loss (strict preservation of capital), and suggested_take_profit.
 4. Calculate allocated_capital ($100,000 to $300,000), share_count, and target_profit_usd ($5,000 to $10,000).
 5. Provide a crisp technical and risk rationale.
+6. TECHNICAL INTEGRITY: You MUST describe technical moving averages factually based on the multi-timeframe indicators provided above. If the 1D chart indicates price is BELOW the 200 EMA, you must state that it is below (do NOT hallucinate that it is above). If the 1W chart shows price is way above the 200W-EMA, distinguish the long-term weekly secular uptrend from short-term daily pullback conditions.
 
 Respond strictly in valid JSON format:
 {{
   "status": "APPROVED" | "REJECTED",
   "confidence_score": 8.8,
-  "rationale": "Clear explanation of technical confluence, 200 EMA test, and risk-reward...",
+  "rationale": "Clear explanation of technical confluence, moving average relations, and risk-reward...",
   "suggested_entry": 0.00,
   "suggested_stop_loss": 0.00,
   "suggested_take_profit": 0.00,

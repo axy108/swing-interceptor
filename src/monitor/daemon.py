@@ -65,10 +65,10 @@ class SwingMonitoringDaemon:
         logger.info(f"Initiating full deep-dive analysis for {symbol}...")
 
         # 1. Fetch Multi-Timeframe Bars (1W, 1D, 4H, 1H)
-        bars_1w = self.webull.get_bars(symbol, "1w", count=60)
-        bars_1d = self.webull.get_bars(symbol, "1d", count=250)
-        bars_4h = self.webull.get_bars(symbol, "4h", count=60)
-        bars_1h = self.webull.get_bars(symbol, "1h", count=40)
+        bars_1w = self.webull.get_bars(symbol, "1w", count=250)
+        bars_1d = self.webull.get_bars(symbol, "1d", count=300)
+        bars_4h = self.webull.get_bars(symbol, "4h", count=100)
+        bars_1h = self.webull.get_bars(symbol, "1h", count=60)
 
         if bars_1d.empty:
             logger.warning(f"No daily bar data available for {symbol}.")
