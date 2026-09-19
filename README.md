@@ -7,7 +7,7 @@
 
 ## 🌟 Executive Overview & Trading Edge
 
-`SwingInterceptor` is a dedicated, production-ready swing trading platform spun off from `trader-interceptor`. While traditional trading systems focus on frantic intraday scalping, `SwingInterceptor` codifies an asymmetric, multi-day manual swing trading methodology:
+`SwingInterceptor` is a dedicated, production-ready swing trading platform with an interactive visual dashboard:
 
 1. **Target Equities:** S&P 100 / Nasdaq 100 Blue Chips (`AAPL`, `MSFT`, `GOOGL`, `AMZN`, `NVDA`, `NFLX`, `META`, etc.) with daily dollar-volume exceeding $100M+ to ensure zero slippage on large market orders.
 2. **Capital Allocation:** $100,000 to $300,000 per trade.
@@ -20,60 +20,36 @@
 
 ---
 
-## 🏗️ System Architecture
+## 🎨 Visual Workstation Dashboard (v1.1)
 
-```mermaid
-flowchart TD
-    subgraph Data Layer
-        WB[Webull OpenAPI SDK] -->|1h, 4h, 1d, 1w OHLCV Bars| CACHE[(SQLite WAL Cache)]
-        YF[Yahoo Finance Engine] -->|Balance Sheet, P/E, FCF, Margins, News| FUND[Fundamental Analyzer]
-    end
-
-    subgraph Quantitative Strategy Core
-        CACHE --> MTF[Multi-Timeframe Technical Engine]
-        MTF & FUND --> EMA200[200 EMA Bounce Detector]
-        MTF & FUND --> EARN[Earnings Overreaction Detector]
-        MTF & FUND --> SECT[Sector Surge Lift Detector]
-        MTF & FUND --> PULL[HTF Trend Pullback Detector]
-    end
-
-    subgraph Dual-Stage Risk & Conviction Gate
-        EMA200 & EARN & SECT & PULL --> KRONOS[Kronos Monte Carlo Neural Risk Forecaster]
-        KRONOS -->|Win Prob >= 55%| DEEPSEEK[DeepSeek AI Quant Validator]
-        DEEPSEEK -->|Conviction Score >= 8.5/10| SIZING[High-Capital Sizing Engine: $100k-$300k]
-    end
-
-    subgraph Execution & Telemetry
-        SIZING --> DISCORD[Discord Webhook Rich Embeds]
-        SIZING --> PAPER[Automated Paper Trading Journal]
-        SIZING --> TELEM[SQLite Audit Logs & Telemetry]
-    end
+Launch the visual dashboard in your browser:
+```bash
+python -m src.cli serve --port 8000
 ```
+Open **`http://localhost:8000`** to access:
+- **Interactive Candlestick Chart (TradingView Lightweight Charts):**
+  - Multi-timeframe switching (`1H`, `4H`, `1D`, `1W`).
+  - Dynamic Overlays: **EMA 200** (gold bounce level), **EMA 50**, **EMA 20**, and **Volume / RVOL**.
+  - Execution Price Lines: **Suggested Entry** (Cyan), **Stop Loss** (Red dashed), **Profit Target** (Emerald dashed).
+- **4-Pillar Scorecard Grid:**
+  - Multi-Timeframe Confluence %
+  - Fundamental Quality Score & Tier (`ELITE_BLUE_CHIP`, margins, ROE, FCF)
+  - Sector ETF Momentum & Industry Tide Lift
+  - AI Conviction Rating & Kronos 100-Path Monte Carlo Forecast
+- **Execution Plan Banner:** Displays exact capital allocation ($100k–$300k), target profit in USD ($5k–$10k), and DeepSeek AI narrative reasoning.
+- **Watchlist Manager & On-Demand Ticker Deep-Dive:** Instant search bar and one-click ticker analysis.
+- **Paper Trading Portfolio & Alert Feed:** Track open positions, view win rate, realized P&L, and execute manual exits.
 
 ---
 
-## 🚀 Quick Start & CLI Usage
+## 🚀 CLI Commands
 
-### 1. Requirements & Installation
-- Python 3.11+ (verified with Python 3.13)
-- Install dependencies:
-  ```bash
-  pip install -r requirements.txt
-  ```
-
-### 2. Environment Configuration
-Copy the configuration template:
+#### Start Visual Workstation Web App
 ```bash
-cp .env.example .env
+python -m src.cli serve --port 8000
 ```
-Fill in your credentials:
-- `WEBULL_APP_KEY` & `WEBULL_APP_SECRET`: Webull OpenAPI credentials (runs in mock mode if unconfigured).
-- `DEEPSEEK_API_KEY`: DeepSeek API key for AI conviction validation.
-- `DISCORD_WEBHOOK_URL_SWING`: Discord webhook for instant mobile alerts.
 
-### 3. CLI Commands
-
-#### Analyze Any Ticker On-Demand (4-Pillar Deep-Dive)
+#### Analyze Any Ticker On-Demand (CLI 4-Pillar Deep-Dive)
 ```bash
 python -m src.cli analyze AAPL
 python -m src.cli analyze NVDA
@@ -108,11 +84,11 @@ python -m src.cli paper
 
 ## 🧪 Comprehensive Verification Suite
 
-Run all automated unit and integration tests:
+Run all automated unit, integration, and server tests:
 ```bash
 python -m pytest tests/ -v
 ```
-Current Test Suite: **22/22 Passing (100%)** across:
+Current Test Suite: **27/27 Passing (100%)** across:
 - `test_config.py`: Pydantic settings & US market hour schedules.
 - `test_database.py`: SQLite WAL mode, schema auto-initialization, bar caching, and signal persistence.
 - `test_data_adapters.py`: Webull OpenAPI adapter & Yahoo Finance profile engine.
@@ -120,14 +96,5 @@ Current Test Suite: **22/22 Passing (100%)** across:
 - `test_fundamentals.py`: Quality scoring, earnings overreaction dips, and sector tides.
 - `test_ai.py`: Kronos Monte Carlo trajectory predictor & DeepSeek AI conviction gate.
 - `test_risk_and_alerts.py`: $100k–$300k sizing calculator, Discord embed generation, and paper journal lifecycle.
+- `test_server.py`: FastAPI endpoints for bars, watchlist, paper trades, and static index.html.
 - `test_e2e.py`: Full end-to-end scanner pipeline integration.
-
----
-
-## 📂 Multi-Session Continuity Architecture
-
-This project maintains state across development sessions using dedicated Markdown tracking:
-- [`ROADMAP.md`](./ROADMAP.md): Master architectural milestones.
-- [`STATE.md`](./STATE.md): Live active state, current focus, and system status.
-- [`TASKS.md`](./TASKS.md): Granular task tracker with verification logs.
-- [`DECISIONS.md`](./DECISIONS.md): Architecture Decision Records (ADRs).

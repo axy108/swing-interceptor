@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwingInterceptor | High-Conviction Tactical Workstation</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- TradingView Lightweight Charts Library -->
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="header">
+        <div class="brand">
+            <i class="fa-solid fa-crosshair brand-icon"></i>
+            <span class="brand-title">SWING INTERCEPTOR</span>
+            <span class="brand-badge">v1.1 Visuals</span>
+        </div>
+
+        <div class="header-actions">
+            <div class="market-chip">
+                <span id="market-dot" class="dot"></span>
+                <span id="market-text">US Market: Checking...</span>
+            </div>
+
+            <div class="market-chip">
+                <span id="daemon-dot" class="dot"></span>
+                <span id="daemon-text">Daemon: Standby</span>
+            </div>
+
+            <button id="btn-toggle-daemon" class="btn btn-secondary">
+                <i class="fa-solid fa-play"></i> Start Monitor
+            </button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Sidebar: Watchlist -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span><i class="fa-solid fa-list-check"></i> TRACKED WATCHLIST</span>
+                <span id="watchlist-count" class="brand-badge">0</span>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="input-add-symbol" class="search-input" placeholder="+ Add Ticker (e.g. AAPL, NVDA)...">
+            </div>
+
+            <div id="watchlist-container" class="watchlist-items">
+                <!-- Populated via app.js -->
+            </div>
+        </aside>
+
+        <!-- Center Stage: Chart & 4-Pillar Scorecard -->
+        <main class="center-stage">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="ticker-info">
+                    <span id="active-symbol" class="ticker-name">AAPL</span>
+                    <span id="active-price" class="ticker-price">$0.00</span>
+                    <span id="setup-badge" class="brand-badge" style="display: none;"></span>
+                </div>
+
+                <div style="display: flex; gap: 14px; align-items: center;">
+                    <div class="timeframe-group">
+                        <button class="tf-btn" data-tf="1h">1H</button>
+                        <button class="tf-btn" data-tf="4h">4H</button>
+                        <button class="tf-btn active" data-tf="1d">1D</button>
+                        <button class="tf-btn" data-tf="1w">1W</button>
+                    </div>
+
+                    <button id="btn-deep-dive" class="btn btn-cyan">
+                        <i class="fa-solid fa-bolt"></i> 4-Pillar Deep Dive
+                    </button>
+                </div>
+            </div>
+
+            <!-- Execution Plan Banner (When setup triggered) -->
+            <div id="plan-banner" class="plan-banner" style="display: none;">
+                <div class="plan-left">
+                    <div class="plan-title">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="plan-setup-name">EMA 200 Swing Bounce</span>
+                        <span id="plan-conviction" class="brand-badge">⭐ 9.2/10</span>
+                    </div>
+                    <div id="plan-rationale" class="plan-subtitle">Analyzing technical and fundamental confluence...</div>
+                </div>
+
+                <div class="plan-stats">
+                    <div class="plan-metric">
+                        <span class="plan-label">Allocated Capital</span>
+                        <span id="plan-capital" class="plan-value">$150,000.00</span>
+                    </div>
+                    <div class="plan-metric">
+                        <span class="plan-label">Target Profit (USD)</span>
+                        <span id="plan-profit" class="plan-value green">+$7,500.00</span>
+                    </div>
+                    <div class="plan-metric">
+                        <span class="plan-label">Risk-to-Reward</span>
+                        <span id="plan-rr" class="plan-value">3.0:1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Canvas -->
+            <div class="chart-wrapper">
+                <div class="chart-legend">
+                    <div class="legend-item"><span class="legend-color" style="background: #ffbd2e;"></span> <span>EMA 200</span></div>
+                    <div class="legend-item"><span class="legend-color" style="background: #1e90ff;"></span> <span>EMA 50</span></div>
+                    <div class="legend-item"><span class="legend-color" style="background: #00d2ff;"></span> <span>EMA 20</span></div>
+                    <div class="legend-item"><span class="legend-color" style="background: #2ed573;"></span> <span>Target ($)</span></div>
+                    <div class="legend-item"><span class="legend-color" style="background: #ff4757;"></span> <span>Stop ($)</span></div>
+                </div>
+                <div id="chart-container"></div>
+            </div>
+
+            <!-- 4-Pillar Scorecard Grid -->
+            <div class="scorecard-grid">
+                <!-- Pillar 1: MTF Confluence -->
+                <div class="pillar-card">
+                    <div class="pillar-header">
+                        <span class="pillar-title"><i class="fa-solid fa-layer-group"></i> Multi-Timeframe</span>
+                        <span id="mtf-score" class="pillar-score">--%</span>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="pillar-stat"><span>Weekly:</span> <strong id="mtf-weekly">--</strong></div>
+                        <div class="pillar-stat"><span>Daily (200 EMA):</span> <strong id="mtf-daily">--</strong></div>
+                        <div class="pillar-stat"><span>4H Momentum:</span> <strong id="mtf-4h">--</strong></div>
+                        <div class="pillar-stat"><span>1H Trigger:</span> <strong id="mtf-1h">--</strong></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 2: Fundamental Quality -->
+                <div class="pillar-card">
+                    <div class="pillar-header">
+                        <span class="pillar-title"><i class="fa-solid fa-building-columns"></i> Fundamental Quality</span>
+                        <span id="fund-score" class="pillar-score">--/10</span>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="pillar-stat"><span>Tier:</span> <strong id="fund-tier">--</strong></div>
+                        <div class="pillar-stat"><span>P/E Ratio:</span> <strong id="fund-pe">--</strong></div>
+                        <div class="pillar-stat"><span>Operating Margin:</span> <strong id="fund-margin">--</strong></div>
+                        <div class="pillar-stat"><span>Return on Equity:</span> <strong id="fund-roe">--</strong></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 3: Sector & Industry -->
+                <div class="pillar-card">
+                    <div class="pillar-header">
+                        <span class="pillar-title"><i class="fa-solid fa-chart-line"></i> Sector Momentum</span>
+                        <span id="sector-score" class="pillar-score">--/10</span>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="pillar-stat"><span>Sector ETF:</span> <strong id="sector-etf">--</strong></div>
+                        <div class="pillar-stat"><span>5-Day Momentum:</span> <strong id="sector-5d">--</strong></div>
+                        <div class="pillar-stat"><span>Sector Status:</span> <strong id="sector-status">--</strong></div>
+                        <div class="pillar-stat"><span>Tide Lift:</span> <strong id="sector-lift">--</strong></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 4: AI & Kronos Risk -->
+                <div class="pillar-card">
+                    <div class="pillar-header">
+                        <span class="pillar-title"><i class="fa-solid fa-brain"></i> AI & Kronos Risk</span>
+                        <span id="ai-conviction-score" class="pillar-score">--/10</span>
+                    </div>
+                    <div class="pillar-body">
+                        <div class="pillar-stat"><span>Kronos Win Prob:</span> <strong id="kronos-win-prob">--%</strong></div>
+                        <div class="pillar-stat"><span>Expected Return:</span> <strong id="kronos-exp-ret">--%</strong></div>
+                        <div class="pillar-stat"><span>Statistical VaR Stop:</span> <strong id="kronos-var-stop">--</strong></div>
+                        <div class="pillar-stat"><span>DeepSeek Decision:</span> <strong id="ai-decision">--</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Panel: Alerts & Paper Trading Tabs -->
+            <div class="bottom-panel">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="tab-alerts"><i class="fa-solid fa-bell"></i> Intercepted Signals</button>
+                    <button class="tab-btn" data-tab="tab-paper"><i class="fa-solid fa-wallet"></i> Paper Portfolio (<span id="paper-pnl-chip">$0.00</span>)</button>
+                </div>
+
+                <!-- Signals Feed -->
+                <div id="tab-alerts" class="tab-content table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Symbol</th>
+                                <th>Setup Name</th>
+                                <th>Score</th>
+                                <th>Entry</th>
+                                <th>Stop</th>
+                                <th>Target</th>
+                                <th>Capital</th>
+                                <th>Target USD</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signals-tbody">
+                            <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No signals recorded yet. Run a deep dive or start monitor.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paper Trading Tab -->
+                <div id="tab-paper" class="tab-content table-responsive" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Entry Time</th>
+                                <th>Symbol</th>
+                                <th>Shares</th>
+                                <th>Entry Price</th>
+                                <th>Stop Loss</th>
+                                <th>Take Profit</th>
+                                <th>Status</th>
+                                <th>Realized P&L</th>
+                                <th>Return %</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paper-tbody">
+                            <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No open or closed paper trades yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

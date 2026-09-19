@@ -55,3 +55,12 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-028**: Build unified CLI (`src/cli.py`) for on-demand analysis and daemon execution with Windows UTF-8 support.
 - [x] **TASK-029**: Full end-to-end integration tests (`tests/test_e2e.py`).
 - [x] **TASK-030**: Complete project README and operational runbook (`README.md`).
+
+---
+
+## Phase 7: v1.1 Visual Workstation & Interactive Charts
+- [x] **TASK-031**: Implement FastAPI backend (`src/server.py`) serving static files, bars, deep-dive analysis, watchlist, signals, and paper trades.
+- [x] **TASK-032**: Build TradingView Lightweight Charts canvas (`src/static/app.js`) with Candlesticks, EMA 20/50/200, Volume, and Entry/Stop/Target price brackets.
+- [x] **TASK-033**: Build modern dark glassmorphic responsive UI (`src/static/style.css`, `src/static/index.html`) with 4-pillar scorecard grid.
+- [x] **TASK-034**: Add CLI command `serve` in `src/cli.py` (`python -m src.cli serve --port 8000`).
+- [x] **TASK-035**: Add server endpoint integration tests (`tests/test_server.py`) with 100% pass rate (27/27 passing).
