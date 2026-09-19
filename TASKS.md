@@ -26,15 +26,15 @@ This file tracks every atomic task, test status, and implementation detail acros
 
 ---
 
-## Phase 3: Fundamentals, Earnings & Sector Analysis (Next Up)
-- [ ] **TASK-015**: Build Fundamental Quality Evaluator (`src/analysis/fundamentals.py`).
-- [ ] **TASK-016**: Build Earnings Overreaction Dip Detector (`src/analysis/earnings.py`).
-- [ ] **TASK-017**: Build Sector & Industry Momentum Analyzer (`src/analysis/sector.py`).
-- [ ] **TASK-018**: Write unit tests for fundamental, earnings, and sector analyzers.
+## Phase 3: Fundamentals, Earnings & Sector Analysis
+- [x] **TASK-015**: Build Fundamental Quality Evaluator (`src/analysis/fundamentals.py`).
+- [x] **TASK-016**: Build Earnings Overreaction Dip Detector (`src/analysis/earnings.py`).
+- [x] **TASK-017**: Build Sector & Industry Momentum Analyzer (`src/analysis/sector.py`).
+- [x] **TASK-018**: Write unit tests for fundamental, earnings, and sector analyzers (`tests/test_fundamentals.py`).
 
 ---
 
-## Phase 4: Local Neural Forecaster & AI Conviction Gate
+## Phase 4: Local Neural Forecaster & AI Conviction Gate (Next Up)
 - [ ] **TASK-019**: Implement Kronos Predictor Engine (`src/ai/kronos.py`) with dual mode (PyTorch foundation model or Statistical Monte Carlo).
 - [ ] **TASK-020**: Implement DeepSeek API LLM Validator (`src/ai/validator.py`) with strict JSON schema.
 - [ ] **TASK-021**: Build AI Conviction Gate synthesizing technicals, fundamentals, sector tides, and Kronos metrics.
