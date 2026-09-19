@@ -88,14 +88,15 @@ def remove_from_watchlist(symbol: str):
     return {"status": "SUCCESS", "message": f"Removed {sym} from watchlist.", "watchlist": get_active_watchlist()}
 
 @app.get("/api/bars/{symbol}")
-def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250):
+def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250, refresh: bool = False):
     """
     Fetches multi-timeframe OHLCV bars with computed technical indicators
     formatted specifically for TradingView Lightweight Charts.
     Guarantees strictly ascending, unique timestamps.
+    Leverages SQLite local cache by default, with refresh=true for live re-fetch.
     """
     sym = symbol.upper().strip()
-    df = webull.get_bars(sym, timeframe=timeframe, count=count)
+    df = webull.get_bars(sym, timeframe=timeframe, count=count, use_cache=not refresh)
     if df.empty:
         raise HTTPException(status_code=404, detail=f"No bar data available for {sym} ({timeframe}).")
 
