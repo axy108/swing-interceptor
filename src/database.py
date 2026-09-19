@@ -8,23 +8,30 @@ from src.config import get_settings
 
 logger = logging.getLogger("swing-interceptor")
 
+_DB_INITIALIZED = set()
+
 def get_db_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
-    """Creates a thread-safe SQLite connection with WAL mode enabled."""
+    """Creates a thread-safe SQLite connection with WAL mode enabled and ensures schema is initialized."""
     if db_path is None:
         settings = get_settings()
         db_path = settings.database_path
 
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path, timeout=30.0)
+    abs_path = os.path.abspath(db_path)
+    os.makedirs(os.path.dirname(abs_path), exist_ok=True)
+    conn = sqlite3.connect(abs_path, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
+
+    if abs_path not in _DB_INITIALIZED:
+        _create_tables(conn)
+        _DB_INITIALIZED.add(abs_path)
+
     return conn
 
-def init_database(db_path: Optional[str] = None) -> None:
-    """Initializes all database tables, indexes, and initial records."""
-    conn = get_db_connection(db_path)
+def _create_tables(conn: sqlite3.Connection) -> None:
+    """Internal helper to initialize all tables and indexes."""
     cursor = conn.cursor()
 
     # 1. Multi-Timeframe OHLCV Bar Cache
@@ -156,6 +163,10 @@ def init_database(db_path: Optional[str] = None) -> None:
     """)
 
     conn.commit()
+
+def init_database(db_path: Optional[str] = None) -> None:
+    """Explicitly initializes all database tables, indexes, and initial records."""
+    conn = get_db_connection(db_path)
     conn.close()
     logger.info(f"Database initialized successfully at {db_path or 'default'}.")
 

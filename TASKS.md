@@ -16,17 +16,17 @@ This file tracks every atomic task, test status, and implementation detail acros
 
 ---
 
-## Phase 2: Market Data & Multi-Timeframe Technical Engine (Next Up)
-- [ ] **TASK-009**: Implement Webull OpenAPI client adapter (`src/data/webull_client.py`) with mock fallback for testing.
-- [ ] **TASK-010**: Implement Yahoo Finance adapter (`src/data/yfinance_client.py`) for financials, news, and fallback bars.
-- [ ] **TASK-011**: Build Multi-Timeframe Technical Engine (`src/analysis/technical.py`) computing EMA 9/20/50/200, ATR-14, RSI-14, MACD, and RVOL across 1h, 4h, 1d, 1w.
-- [ ] **TASK-012**: Implement EMA 200 Multi-Timeframe Bounce Setup (`src/analysis/setups/ema200_bounce.py`).
-- [ ] **TASK-013**: Implement Support/Resistance & Trend Pullback Setups (`src/analysis/setups/pullback.py`).
-- [ ] **TASK-014**: Write comprehensive unit tests for all technical indicators and setups.
+## Phase 2: Market Data & Multi-Timeframe Technical Engine
+- [x] **TASK-009**: Implement Webull OpenAPI client adapter (`src/data/webull_client.py`) with mock fallback for testing.
+- [x] **TASK-010**: Implement Yahoo Finance adapter (`src/data/yfinance_client.py`) for financials, news, and fallback bars.
+- [x] **TASK-011**: Build Multi-Timeframe Technical Engine (`src/analysis/technical.py`) computing EMA 9/20/50/200, ATR-14, RSI-14, MACD, and RVOL across 1h, 4h, 1d, 1w.
+- [x] **TASK-012**: Implement EMA 200 Multi-Timeframe Bounce Setup (`src/analysis/setups/ema200_bounce.py`).
+- [x] **TASK-013**: Implement Support/Resistance & Trend Pullback Setups (`src/analysis/setups/pullback.py`).
+- [x] **TASK-014**: Write comprehensive unit tests for all technical indicators and setups (`tests/test_technical.py`, `tests/test_data_adapters.py`).
 
 ---
 
-## Phase 3: Fundamentals, Earnings & Sector Analysis
+## Phase 3: Fundamentals, Earnings & Sector Analysis (Next Up)
 - [ ] **TASK-015**: Build Fundamental Quality Evaluator (`src/analysis/fundamentals.py`).
 - [ ] **TASK-016**: Build Earnings Overreaction Dip Detector (`src/analysis/earnings.py`).
 - [ ] **TASK-017**: Build Sector & Industry Momentum Analyzer (`src/analysis/sector.py`).
