@@ -282,6 +282,8 @@ body {
 .tf-btn.active {
     background: var(--color-cyan);
     color: #050b14;
+}
+
 .deep-dive-pill {
     display: inline-flex;
     align-items: center;
