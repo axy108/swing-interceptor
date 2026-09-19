@@ -25,7 +25,7 @@ All 8 phases have been completed and verified:
 5. High-Capital Sizing & Alerting: $100k-$300k position sizing targeting $5k-$10k profit, Discord rich embeds, and automated paper trading journal.
 6. Automation Daemon & CLI: Asynchronous background monitoring daemon (1h/4h/1d intervals), unified CLI (`python -m src.cli analyze/scan/monitor/watchlist/paper`), and end-to-end integration tests.
 7. Visual Workstation (v1.1): FastAPI backend (`src/server.py`), TradingView Lightweight Charts (`src/static/app.js`), modern glassmorphic dashboard (`src/static/style.css`, `src/static/index.html`), and `serve` CLI command.
-8. Live Market Data Integrity & Lightweight Charts Hardening (v1.1.1): Webull OpenAPI SDK `market_data.get_history_bar` with live credentials, `yfinance` secondary live multi-timeframe feed, descending subquery in `get_bars` SQLite cache, strict unique timestamp enforcement for TradingView Lightweight Charts, and real live market prices ($357+ AVGO, $336+ AAPL).
+8. Live Market Data Integrity & Lightweight Charts Hardening (v1.1.1): Webull OpenAPI SDK `market_data.get_history_bar` with live credentials, `yfinance` secondary live multi-timeframe feed, descending subquery in `get_bars` SQLite cache, strict unique timestamp enforcement for TradingView Lightweight Charts, real live market prices ($357+ AVGO, $336+ AAPL), and clean UI evaluation/scorecard reset when changing tickers.
 
 ---
 

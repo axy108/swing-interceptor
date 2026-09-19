@@ -63,6 +63,7 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Fix chronological ascending order and deduplication in SQLite bar retrieval and server chart endpoints
 - [x] Ensure 100% compliant unique timestamps for TradingView Lightweight Charts (ISO strings for Daily/Weekly, integer UNIX epoch for Intraday)
 - [x] Purge obsolete synthetic mock cache from database and verify live market prices (AVGO at ~$357+, AAPL at ~$336+)
+- [x] Add auto-reset of deep-dive evaluation banner and 4-pillar scorecards when switching tickers
 
 ---
 

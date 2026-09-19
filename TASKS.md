@@ -74,4 +74,6 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-039**: Update SQLite `get_bars` in `src/database.py` with descending subquery to strictly return the most recent bars in chronological order.
 - [x] **TASK-040**: Enforce timestamp deduplication and TradingView Lightweight Charts compliance in `/api/bars/{symbol}` (`src/server.py`) and `src/static/app.js`.
 - [x] **TASK-041**: Purge synthetic mock cache from `data/swing_interceptor.db` and verify live prices across blue chips (`AVGO`, `AAPL`, `MSFT`, `NVDA`, `GOOGL`, `TSLA`).
+- [x] **TASK-042**: Implement `resetEvaluation()` and `selectTicker()` in `src/static/app.js` to hide execution plan banner and reset scorecards upon ticker change.
+
 

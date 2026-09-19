@@ -305,6 +305,87 @@ function updateExecutionPlan(data) {
     }
 }
 
+function resetEvaluation() {
+    // Hide execution plan banner and setup badge
+    const banner = document.getElementById("plan-banner");
+    if (banner) banner.style.display = "none";
+
+    const badge = document.getElementById("setup-badge");
+    if (badge) {
+        badge.style.display = "none";
+        badge.innerText = "";
+    }
+
+    // Clear active chart price lines
+    if (candleSeries) {
+        activePriceLines.forEach((line) => candleSeries.removePriceLine(line));
+    }
+    activePriceLines = [];
+
+    // Reset 4-Pillar Scorecards back to placeholder state
+    const mtfScore = document.getElementById("mtf-score");
+    if (mtfScore) mtfScore.innerText = "--%";
+    const mtfWeekly = document.getElementById("mtf-weekly");
+    if (mtfWeekly) mtfWeekly.innerText = "--";
+    const mtfDaily = document.getElementById("mtf-daily");
+    if (mtfDaily) mtfDaily.innerText = "--";
+    const mtf4h = document.getElementById("mtf-4h");
+    if (mtf4h) mtf4h.innerText = "--";
+    const mtf1h = document.getElementById("mtf-1h");
+    if (mtf1h) mtf1h.innerText = "--";
+
+    const fundScore = document.getElementById("fund-score");
+    if (fundScore) fundScore.innerText = "--/10";
+    const fundTier = document.getElementById("fund-tier");
+    if (fundTier) fundTier.innerText = "--";
+    const fundPe = document.getElementById("fund-pe");
+    if (fundPe) fundPe.innerText = "--";
+    const fundMargin = document.getElementById("fund-margin");
+    if (fundMargin) fundMargin.innerText = "--";
+    const fundRoe = document.getElementById("fund-roe");
+    if (fundRoe) fundRoe.innerText = "--";
+
+    const sectorScore = document.getElementById("sector-score");
+    if (sectorScore) sectorScore.innerText = "--/10";
+    const sectorEtf = document.getElementById("sector-etf");
+    if (sectorEtf) sectorEtf.innerText = "--";
+    const sector5d = document.getElementById("sector-5d");
+    if (sector5d) sector5d.innerText = "--";
+    const sectorStatus = document.getElementById("sector-status");
+    if (sectorStatus) sectorStatus.innerText = "--";
+    const sectorLift = document.getElementById("sector-lift");
+    if (sectorLift) sectorLift.innerText = "--";
+
+    const aiScore = document.getElementById("ai-conviction-score");
+    if (aiScore) aiScore.innerText = "--/10";
+    const kronosWin = document.getElementById("kronos-win-prob");
+    if (kronosWin) kronosWin.innerText = "--%";
+    const kronosExp = document.getElementById("kronos-exp-ret");
+    if (kronosExp) kronosExp.innerText = "--%";
+    const kronosVar = document.getElementById("kronos-var-stop");
+    if (kronosVar) kronosVar.innerText = "--";
+    const aiDecision = document.getElementById("ai-decision");
+    if (aiDecision) aiDecision.innerText = "--";
+}
+
+function selectTicker(symbol) {
+    const sym = symbol.trim().toUpperCase();
+    currentSymbol = sym;
+    resetEvaluation();
+
+    // Update active highlight in watchlist
+    document.querySelectorAll(".watchlist-item").forEach((el) => {
+        const symEl = el.querySelector(".item-symbol");
+        if (symEl && symEl.innerText.trim().toUpperCase() === sym) {
+            el.classList.add("active");
+        } else {
+            el.classList.remove("active");
+        }
+    });
+
+    loadChartData(currentSymbol, currentTimeframe);
+}
+
 async function loadWatchlist() {
     try {
         const res = await fetch("/api/watchlist");
@@ -323,10 +404,7 @@ async function loadWatchlist() {
                 <span class="item-tag"><i class="fa-solid fa-chart-line"></i></span>
             `;
             item.addEventListener("click", () => {
-                document.querySelectorAll(".watchlist-item").forEach((el) => el.classList.remove("active"));
-                item.classList.add("active");
-                currentSymbol = sym;
-                loadChartData(currentSymbol, currentTimeframe);
+                selectTicker(sym);
             });
             container.appendChild(item);
         });
@@ -344,8 +422,7 @@ async function addSymbolToWatchlist(symbol) {
         });
         if (res.ok) {
             await loadWatchlist();
-            currentSymbol = symbol;
-            await loadChartData(currentSymbol, currentTimeframe);
+            selectTicker(symbol);
         }
     } catch (e) {
         console.error("Error adding symbol:", e);
@@ -448,8 +525,7 @@ async function closeTrade(tradeId) {
 }
 
 function switchTicker(symbol) {
-    currentSymbol = symbol;
-    loadChartData(currentSymbol, currentTimeframe);
+    selectTicker(symbol);
 }
 
 async function pollSystemStatus() {
