@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import datetime
 import random
 from typing import List, Dict, Any, Optional
@@ -70,12 +70,9 @@ class WebullClientAdapter:
 
         if not self.is_mock:
             try:
-                self.api_client = ApiClient(
-                    app_key=self.app_key,
-                    app_secret=self.app_secret,
-                    region_id=self.region,
-                    environment=self.environment
-                )
+                self.api_client = ApiClient(self.app_key, self.app_secret, self.region)
+                endpoint = "api.webull.com" if self.environment == "prod" else "api.sandbox.webull.com"
+                self.api_client.add_endpoint(self.region, endpoint)
                 self.data_client = DataClient(self.api_client)
                 logger.info("Webull OpenAPI client initialized successfully in LIVE mode.")
             except Exception as e:

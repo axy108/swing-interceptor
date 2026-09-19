@@ -50,8 +50,8 @@ This file tracks every atomic task, test status, and implementation detail acros
 
 ---
 
-## Phase 6: Continuous Monitoring Scheduler & CLI (Next Up)
-- [ ] **TASK-027**: Implement async monitoring daemon (`src/monitor/daemon.py`) with 1h, 4h, and 1d schedules.
-- [ ] **TASK-028**: Build unified CLI (`src/cli.py`) for on-demand analysis and daemon execution.
-- [ ] **TASK-029**: Full end-to-end integration tests (`tests/test_e2e.py`).
-- [ ] **TASK-030**: Complete project README and operational runbook (`README.md`).
+## Phase 6: Continuous Monitoring Scheduler & CLI
+- [x] **TASK-027**: Implement async monitoring daemon (`src/monitor/daemon.py`) with 1h, 4h, and 1d schedules.
+- [x] **TASK-028**: Build unified CLI (`src/cli.py`) for on-demand analysis and daemon execution with Windows UTF-8 support.
+- [x] **TASK-029**: Full end-to-end integration tests (`tests/test_e2e.py`).
+- [x] **TASK-030**: Complete project README and operational runbook (`README.md`).
