@@ -34,15 +34,15 @@ This file tracks every atomic task, test status, and implementation detail acros
 
 ---
 
-## Phase 4: Local Neural Forecaster & AI Conviction Gate (Next Up)
-- [ ] **TASK-019**: Implement Kronos Predictor Engine (`src/ai/kronos.py`) with dual mode (PyTorch foundation model or Statistical Monte Carlo).
-- [ ] **TASK-020**: Implement DeepSeek API LLM Validator (`src/ai/validator.py`) with strict JSON schema.
-- [ ] **TASK-021**: Build AI Conviction Gate synthesizing technicals, fundamentals, sector tides, and Kronos metrics.
-- [ ] **TASK-022**: Write unit tests for Kronos and AI Validator with mocked responses.
+## Phase 4: Local Neural Forecaster & AI Conviction Gate
+- [x] **TASK-019**: Implement Kronos Predictor Engine (`src/ai/kronos.py`) with dual mode (PyTorch foundation model or Statistical Monte Carlo).
+- [x] **TASK-020**: Implement DeepSeek API LLM Validator (`src/ai/validator.py`) with strict JSON schema.
+- [x] **TASK-021**: Build AI Conviction Gate synthesizing technicals, fundamentals, sector tides, and Kronos metrics.
+- [x] **TASK-022**: Write unit tests for Kronos and AI Validator with mocked responses (`tests/test_ai.py`).
 
 ---
 
-## Phase 5: High-Capital Position Sizing & Discord Alerts
+## Phase 5: High-Capital Position Sizing & Discord Alerts (Next Up)
 - [ ] **TASK-023**: Build High-Capital Position Sizing Engine (`src/risk/sizing.py`) for $100k-$300k positions targeting $5k-$10k profit.
 - [ ] **TASK-024**: Implement Discord Webhook Rich Embed Dispatcher (`src/alerts/discord.py`).
 - [ ] **TASK-025**: Implement Paper Trading Journal & Position Tracker (`src/execution/paper.py`).
