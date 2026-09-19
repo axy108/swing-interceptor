@@ -297,7 +297,7 @@ async function runDeepDive(symbol) {
 
         updateScorecards(data);
         updateExecutionPlan(data);
-        const evalTime = data.evaluated_at || new Date().toISOString().replace("T", " ").slice(0, 19);
+        const evalTime = data.evaluated_at || new Date().toISOString();
         updateDeepDiveIndicator(evalTime);
         if (data.kronos) {
             currentKronosData = data.kronos;
@@ -425,34 +425,43 @@ function updateExecutionPlan(data) {
     redrawPriceLines(data);
 }
 
+function parseIsoDate(isoString) {
+    if (!isoString) return null;
+    let s = String(isoString).trim();
+    if (!s.includes("T")) s = s.replace(" ", "T");
+    if (!s.endsWith("Z") && !s.includes("+") && !s.includes("-", 10)) s += "Z";
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+}
+
 function formatRelativeTime(isoString) {
     if (!isoString) return "Not evaluated yet";
     try {
-        const cleanIso = isoString.replace(" ", "T") + (isoString.includes("Z") || isoString.includes("+") ? "" : "Z");
-        const evalDate = new Date(cleanIso);
+        const evalDate = parseIsoDate(isoString);
+        if (!evalDate) return String(isoString).slice(0, 16);
+
         const now = new Date();
-        const diffSecs = Math.floor((now - evalDate) / 1000);
+        // Prevent negative diff from subtle clock skew
+        const diffSecs = Math.max(0, Math.floor((now.getTime() - evalDate.getTime()) / 1000));
 
-        const timePart = isoString.length >= 16 ? isoString.slice(0, 16) : isoString;
-
-        if (isNaN(diffSecs) || diffSecs < 0) {
-            return timePart;
-        }
+        // Format to user's local 24h clock time (e.g. "14:56")
+        const localTimeStr = evalDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 
         if (diffSecs < 60) {
-            return `Just now (${timePart.slice(11, 16)})`;
+            return `Just now (${localTimeStr})`;
         } else if (diffSecs < 3600) {
             const mins = Math.floor(diffSecs / 60);
-            return `${mins}m ago (${timePart.slice(11, 16)})`;
+            return `${mins}m ago (${localTimeStr})`;
         } else if (diffSecs < 86400) {
             const hours = Math.floor(diffSecs / 3600);
-            return `${hours}h ago (${timePart.slice(11, 16)})`;
+            return `${hours}h ago (${localTimeStr})`;
         } else {
             const days = Math.floor(diffSecs / 86400);
-            return `${days}d ago (${timePart.slice(5, 10)})`;
+            const dateStr = evalDate.toLocaleDateString([], { month: "short", day: "numeric" });
+            return `${days}d ago (${dateStr} ${localTimeStr})`;
         }
     } catch (e) {
-        return isoString.slice(0, 16);
+        return String(isoString).slice(0, 16);
     }
 }
 
@@ -471,9 +480,15 @@ function updateDeepDiveIndicator(evaluatedAt) {
         return;
     }
 
+    const evalDate = parseIsoDate(evaluatedAt);
     const relTime = formatRelativeTime(evaluatedAt);
     if (timeText) timeText.innerText = `Deep Dive: ${relTime}`;
-    if (scorecardTime) scorecardTime.innerText = `${evaluatedAt.slice(0, 19)} (${relTime})`;
+    if (scorecardTime) {
+        const fullLocal = evalDate
+            ? `${evalDate.toLocaleDateString()} ${evalDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}`
+            : evaluatedAt;
+        scorecardTime.innerText = `${fullLocal} (${relTime})`;
+    }
 
     if (pill) {
         pill.classList.remove("pending");

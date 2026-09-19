@@ -357,6 +357,10 @@ def save_deep_dive_evaluation(symbol: str, data: Dict[str, Any], db_path: Option
     ai = data.get("ai_result") or {}
     ai_conviction = float(ai.get("confidence_score", 0.0) or 0.0)
 
+    from datetime import datetime, timezone
+    if "evaluated_at" not in data or not data["evaluated_at"]:
+        data["evaluated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     payload_str = json.dumps(data)
 
     cursor.execute("""
@@ -394,7 +398,12 @@ def get_latest_deep_dive_evaluation(symbol: str, db_path: Optional[str] = None) 
 
     try:
         data = json.loads(row[0])
-        data["evaluated_at"] = str(row[1])
+        eval_at = data.get("evaluated_at")
+        if not eval_at or not (eval_at.endswith("Z") or "+" in eval_at):
+            raw_dt = str(row[1]).replace(" ", "T")
+            if not raw_dt.endswith("Z"):
+                raw_dt += "Z"
+            data["evaluated_at"] = raw_dt
         return data
     except Exception as e:
         logger.error(f"Error deserializing deep dive evaluation for {symbol}: {str(e)}")

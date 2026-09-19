@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+from datetime import datetime, timezone
 import asyncio
 import logging
 from typing import Dict, Any, Optional, List
@@ -59,7 +60,7 @@ def get_system_status():
         "market_open": is_market_open(),
         "daemon_running": daemon.is_running,
         "tracked_symbols_count": len(symbols),
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     }
 
 @app.get("/api/dev/live-reload")
@@ -215,8 +216,8 @@ def run_deep_analysis(symbol: str):
     result = daemon.analyze_ticker(sym)
     if not result:
         raise HTTPException(status_code=500, detail=f"Failed to analyze {sym}.")
-    # Add evaluated_at timestamp
-    result["evaluated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    # Add evaluated_at timestamp in UTC ISO format
+    result["evaluated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     # Ensure saved in database
     save_deep_dive_evaluation(sym, result)
     return result
