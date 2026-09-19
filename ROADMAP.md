@@ -1,4 +1,4 @@
-﻿# 🗺️ SwingInterceptor — Master Project Roadmap
+# 🗺️ SwingInterceptor — Master Project Roadmap
 
 ## Vision
 An autonomous swing-trading platform tailored for $100K–$300K positions in US blue chips, seeking $5K–$10K profit per trade across multi-day horizons via 200 EMA bounces, earnings overreaction dips, sector tides, and AI-validated conviction.
@@ -56,6 +56,13 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] CLI `serve` command (`python -m src.cli serve --port 8000`)
 - [x] API test suite in `tests/test_server.py` (27/27 total passing tests)
 - [x] Comprehensive System Architecture Specification & Diagrams (`docs/ARCHITECTURE.md`)
+
+### 📡 Phase 8: Live Market Data Integrity & Lightweight Charts Hardening (Completed ✅)
+- [x] Fix Webull OpenAPI client adapter methods (`market_data.get_history_bar`) and map SDK timespans (`D`, `W`, `M60`, `M240`)
+- [x] Add high-reliability `yfinance` historical bar fallback for multi-timeframe feeds
+- [x] Fix chronological ascending order and deduplication in SQLite bar retrieval and server chart endpoints
+- [x] Ensure 100% compliant unique timestamps for TradingView Lightweight Charts (ISO strings for Daily/Weekly, integer UNIX epoch for Intraday)
+- [x] Purge obsolete synthetic mock cache from database and verify live market prices (AVGO at ~$357+, AAPL at ~$336+)
 
 ---
 

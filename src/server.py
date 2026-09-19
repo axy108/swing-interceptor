@@ -90,6 +90,7 @@ def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250):
     """
     Fetches multi-timeframe OHLCV bars with computed technical indicators
     formatted specifically for TradingView Lightweight Charts.
+    Guarantees strictly ascending, unique timestamps.
     """
     sym = symbol.upper().strip()
     df = webull.get_bars(sym, timeframe=timeframe, count=count)
@@ -104,11 +105,24 @@ def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250):
     ema_50_line = []
     ema_200_line = []
 
+    seen_times = set()
+
     for _, row in df.iterrows():
-        ts = str(row['timestamp'])
-        # Extract date or time string for Lightweight Charts (e.g. YYYY-MM-DD or Unix timestamp)
-        time_val = ts[:10] if len(ts) >= 10 and timeframe in ['1d', '1w'] else ts
-        
+        ts_str = str(row['timestamp'])
+        try:
+            dt = pd.to_datetime(ts_str)
+            if timeframe in ['1d', '1w']:
+                time_val = dt.strftime('%Y-%m-%d')
+            else:
+                time_val = int(dt.timestamp())
+        except Exception:
+            time_val = ts_str[:10] if timeframe in ['1d', '1w'] else ts_str
+
+        # TradingView Lightweight Charts requires strictly unique ascending time entries!
+        if time_val in seen_times:
+            continue
+        seen_times.add(time_val)
+
         o = float(row['open'])
         h = float(row['high'])
         l = float(row['low'])

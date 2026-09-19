@@ -26,18 +26,19 @@ logging.getLogger("webull").setLevel(logging.CRITICAL)
 logging.getLogger("webull.core.client").setLevel(logging.CRITICAL)
 
 TIMEFRAME_MAP = {
-    "1m": ("M1", 1),
-    "5m": ("M5", 5),
-    "15m": ("M15", 15),
-    "1h": ("H1", 60),
-    "4h": ("H4", 240),
-    "1d": ("D1", 1440),
-    "1w": ("W1", 10080),
+    "1m": "M1",
+    "5m": "M5",
+    "15m": "M15",
+    "30m": "M30",
+    "1h": "M60",
+    "4h": "M240",
+    "1d": "D",
+    "1w": "W",
 }
 
 class WebullClientAdapter:
     """
-    Adapter for Webull OpenAPI data feeds with automatic mock fallback,
+    Adapter for Webull OpenAPI data feeds with automatic Yahoo Finance fallback,
     multi-timeframe support (1h, 4h, 1d, 1w), and local database caching.
     """
     def __init__(
@@ -90,6 +91,8 @@ class WebullClientAdapter:
     ) -> pd.DataFrame:
         """
         Fetches historical OHLCV bars for a symbol and timeframe.
+        Attempts Webull OpenAPI first, then Yahoo Finance live fallback,
+        then realistic synthetic fallback.
         Returns a pandas DataFrame sorted chronologically.
         """
         symbol = symbol.upper().strip()
@@ -103,60 +106,89 @@ class WebullClientAdapter:
         if use_cache:
             cached_df = get_bars(symbol, timeframe, limit=count)
             if len(cached_df) >= count:
-                return cached_df
+                # Ensure no duplicate timestamps in cache
+                if cached_df["timestamp"].nunique() == len(cached_df):
+                    return cached_df
 
-        if self.is_mock:
-            df = self._generate_mock_bars(symbol, timeframe, count)
-            save_bars(symbol, timeframe, df)
-            return df
+        # 1. Primary Live Feed: Webull OpenAPI
+        if not self.is_mock and self.data_client:
+            try:
+                timespan = TIMEFRAME_MAP.get(timeframe, "D")
+                response = self.data_client.market_data.get_history_bar(
+                    symbol=symbol,
+                    category=Category.US_STOCK.name if SDK_AVAILABLE else "US_STOCK",
+                    timespan=timespan,
+                    count=count
+                )
 
+                if response and response.status_code == 200:
+                    data = response.json()
+                    bars = data if isinstance(data, list) else (data.get("bars", []) if isinstance(data, dict) else [])
+                    if bars:
+                        records = []
+                        for b in bars:
+                            t_raw = b.get("time") or b.get("t")
+                            if not t_raw:
+                                continue
+                            try:
+                                dt = pd.to_datetime(t_raw)
+                                ts_str = dt.strftime("%Y-%m-%d %H:%M:%S")
+                            except Exception:
+                                ts_str = str(t_raw)[:19].replace("T", " ")
+
+                            o = float(b.get("open") or b.get("o") or 0.0)
+                            h = float(b.get("high") or b.get("h") or 0.0)
+                            l = float(b.get("low") or b.get("l") or 0.0)
+                            c = float(b.get("close") or b.get("c") or 0.0)
+                            v = float(b.get("volume") or b.get("v") or 0.0)
+
+                            records.append({
+                                "timestamp": ts_str,
+                                "open": round(o, 2),
+                                "high": round(h, 2),
+                                "low": round(l, 2),
+                                "close": round(c, 2),
+                                "volume": v,
+                                "turnover": round(v * c, 2)
+                            })
+
+                        if records:
+                            df = pd.DataFrame(records)
+                            df.sort_values(by="timestamp", ascending=True, inplace=True)
+                            df.drop_duplicates(subset=["timestamp"], keep="last", inplace=True)
+                            df.reset_index(drop=True, inplace=True)
+                            save_bars(symbol, timeframe, df)
+                            return df
+                else:
+                    status = response.status_code if response else "None"
+                    logger.warning(f"Webull API status {status} for {symbol} ({timeframe}). Trying Yahoo Finance.")
+            except Exception as e:
+                logger.warning(f"Webull get_history_bar exception for {symbol} ({timeframe}): {str(e)}. Trying Yahoo Finance.")
+
+        # 2. Secondary Live Feed: Yahoo Finance
         try:
-            # Map timeframe to Webull SDK Timespan enum
-            ts_info = TIMEFRAME_MAP.get(timeframe, ("D1", 1440))
-            sdk_timespan = getattr(Timespan, ts_info[0], Timespan.D1)
-
-            response = self.data_client.get_bars(
-                category=Category.US_STOCK,
-                symbol=symbol,
-                timespan=sdk_timespan,
-                count=count
-            )
-
-            if not response or not hasattr(response, 'bars') or not response.bars:
-                logger.warning(f"No bars returned from Webull for {symbol} ({timeframe}).")
-                return self._generate_mock_bars(symbol, timeframe, count)
-
-            records = []
-            for bar in response.bars:
-                records.append({
-                    "timestamp": str(bar.time),
-                    "open": float(bar.open),
-                    "high": float(bar.high),
-                    "low": float(bar.low),
-                    "close": float(bar.close),
-                    "volume": float(bar.volume),
-                    "turnover": float(getattr(bar, 'turnover', 0.0) or 0.0)
-                })
-
-            df = pd.DataFrame(records)
-            df.sort_values(by="timestamp", ascending=True, inplace=True)
-            df.reset_index(drop=True, inplace=True)
-            save_bars(symbol, timeframe, df)
-            return df
-
+            from src.data.yfinance_client import YahooFinanceAdapter
+            yf_adapter = YahooFinanceAdapter()
+            df_yf = yf_adapter.get_historical_bars(symbol, timeframe=timeframe, count=count)
+            if not df_yf.empty and len(df_yf) >= min(count, 20):
+                save_bars(symbol, timeframe, df_yf)
+                return df_yf
         except Exception as e:
-            logger.error(f"Error fetching Webull bars for {symbol} ({timeframe}): {str(e)}")
-            df = self._generate_mock_bars(symbol, timeframe, count)
-            save_bars(symbol, timeframe, df)
-            return df
+            logger.warning(f"Yahoo Finance fallback error for {symbol} ({timeframe}): {str(e)}")
+
+        # 3. Offline / Synthetic Fallback
+        df = self._generate_mock_bars(symbol, timeframe, count)
+        save_bars(symbol, timeframe, df)
+        return df
 
     def _generate_mock_bars(self, symbol: str, timeframe: str, count: int = 250) -> pd.DataFrame:
         """Generates realistic synthetic multi-timeframe OHLCV bars for offline development and tests."""
         base_prices = {
-            "AAPL": 225.0, "MSFT": 430.0, "GOOGL": 165.0, "AMZN": 185.0,
-            "NVDA": 120.0, "META": 510.0, "NFLX": 680.0, "TSLA": 240.0
+            "AAPL": 336.0, "MSFT": 435.0, "GOOGL": 170.0, "AMZN": 190.0,
+            "NVDA": 125.0, "META": 520.0, "NFLX": 690.0, "TSLA": 245.0,
+            "AVGO": 357.0, "AMD": 155.0, "COST": 920.0, "CRM": 260.0
         }
-        current_price = base_prices.get(symbol, 150.0)
+        current_price = base_prices.get(symbol, 200.0)
         
         now = datetime.datetime.now(datetime.timezone.utc)
         step_delta = {

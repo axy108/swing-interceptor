@@ -1,4 +1,4 @@
-﻿# 📋 SwingInterceptor — Granular Task Tracker
+# 📋 SwingInterceptor — Granular Task Tracker
 
 This file tracks every atomic task, test status, and implementation detail across sessions.
 
@@ -65,3 +65,13 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-034**: Add CLI command `serve` in `src/cli.py` (`python -m src.cli serve --port 8000`).
 - [x] **TASK-035**: Add server endpoint integration tests (`tests/test_server.py`) with 100% pass rate (27/27 passing).
 - [x] **TASK-036**: Generate comprehensive system architecture diagram and technical stack matrix (`docs/ARCHITECTURE.md`).
+
+---
+
+## Phase 8: Live Market Data Integrity & Lightweight Charts Hardening
+- [x] **TASK-037**: Connect Webull OpenAPI SDK `market_data.get_history_bar` with corrected `D`, `W`, `M60`, `M240` Timespan enums.
+- [x] **TASK-038**: Implement multi-timeframe historical bar loader in `YahooFinanceAdapter` (`src/data/yfinance_client.py`).
+- [x] **TASK-039**: Update SQLite `get_bars` in `src/database.py` with descending subquery to strictly return the most recent bars in chronological order.
+- [x] **TASK-040**: Enforce timestamp deduplication and TradingView Lightweight Charts compliance in `/api/bars/{symbol}` (`src/server.py`) and `src/static/app.js`.
+- [x] **TASK-041**: Purge synthetic mock cache from `data/swing_interceptor.db` and verify live prices across blue chips (`AVGO`, `AAPL`, `MSFT`, `NVDA`, `GOOGL`, `TSLA`).
+

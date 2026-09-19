@@ -1,4 +1,4 @@
-﻿// ==============================================================================
+// ==============================================================================
 // SwingInterceptor Dashboard Application
 // ==============================================================================
 
@@ -171,16 +171,16 @@ async function loadChartData(symbol, timeframe) {
         activePriceLines.forEach((line) => candleSeries.removePriceLine(line));
         activePriceLines = [];
 
-        // Set series data
-        if (data.candlesticks && data.candlesticks.length) candleSeries.setData(data.candlesticks);
-        if (data.volume && data.volume.length) volumeSeries.setData(data.volume);
-        if (data.ema_20 && data.ema_20.length) ema20Series.setData(data.ema_20);
-        if (data.ema_50 && data.ema_50.length) ema50Series.setData(data.ema_50);
-        if (data.ema_200 && data.ema_200.length) ema200Series.setData(data.ema_200);
+        // Set series data cleanly
+        candleSeries.setData(data.candlesticks || []);
+        volumeSeries.setData(data.volume || []);
+        ema20Series.setData(data.ema_20 || []);
+        ema50Series.setData(data.ema_50 || []);
+        ema200Series.setData(data.ema_200 || []);
 
         chart.timeScale().fitContent();
     } catch (e) {
-        console.error("Error loading chart bars:", e);
+        console.error("Error loading chart bars for " + symbol + ":", e);
     }
 }
 

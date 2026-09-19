@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sqlite3
 import datetime
 import logging
@@ -215,14 +215,18 @@ def save_bars(symbol: str, timeframe: str, df: pd.DataFrame, db_path: Optional[s
     return count
 
 def get_bars(symbol: str, timeframe: str, limit: int = 250, db_path: Optional[str] = None) -> pd.DataFrame:
-    """Retrieves cached bars for symbol and timeframe as a sorted DataFrame."""
+    """Retrieves the latest cached bars for symbol and timeframe as a sorted DataFrame (ascending)."""
     conn = get_db_connection(db_path)
     query = """
     SELECT timestamp, open, high, low, close, volume, turnover
-    FROM bars
-    WHERE symbol = ? AND timeframe = ?
-    ORDER BY timestamp ASC
-    LIMIT ?;
+    FROM (
+        SELECT timestamp, open, high, low, close, volume, turnover
+        FROM bars
+        WHERE symbol = ? AND timeframe = ?
+        ORDER BY timestamp DESC
+        LIMIT ?
+    )
+    ORDER BY timestamp ASC;
     """
     df = pd.read_sql_query(query, conn, params=(symbol.upper(), timeframe.lower(), limit))
     conn.close()

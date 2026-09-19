@@ -1,4 +1,4 @@
-﻿# Environment & Secrets
+# Environment & Secrets
 .env
 .env.*
 !.env.example
@@ -25,6 +25,7 @@ data/cache/
 
 # Logs
 *.log
+*.log.*
 logs/
 
 # Testing & Coverage

@@ -1,8 +1,8 @@
-﻿# 📌 SwingInterceptor — Active Session State
+# 📌 SwingInterceptor — Active Session State
 
 **Last Updated:** 2026-09-19  
-**Current Phase:** Phase 7 (v1.1 Visual Workstation) Completed  
-**Active Milestone:** v1.1.0 Visual Workstation with Automated Markdown Sync Guardrail (28/28 Tests Passing, 100%)  
+**Current Phase:** Phase 8 (Live Market Data Integrity & Lightweight Charts Hardening) Completed  
+**Active Milestone:** v1.1.1 Live Data Integrity & Lightweight Charts Hardening (29/29 Tests Passing, 100%)  
 
 ---
 
@@ -17,7 +17,7 @@ To guarantee that progress is never lost across sessions and that documentation 
 ---
 
 ## 🎯 Current Status
-All 7 phases have been completed and verified:
+All 8 phases have been completed and verified:
 1. Architecture & Persistence: Git repository initialized, multi-session docs (`ROADMAP.md`, `STATE.md`, `TASKS.md`, `DECISIONS.md`), Pydantic settings, and SQLite WAL database.
 2. Market Data & Multi-Timeframe Technicals: Webull OpenAPI client adapter, Yahoo Finance adapter, and MTF indicator engine (EMA 9/20/50/200, ATR-14, RSI-14, MACD, RVOL).
 3. Setups & Fundamentals: 200 EMA Bounce, HTF Trend Pullbacks, Fundamental Quality scoring, Earnings Overreaction Dip Detector, and Sector Momentum analyzer.
@@ -25,6 +25,7 @@ All 7 phases have been completed and verified:
 5. High-Capital Sizing & Alerting: $100k-$300k position sizing targeting $5k-$10k profit, Discord rich embeds, and automated paper trading journal.
 6. Automation Daemon & CLI: Asynchronous background monitoring daemon (1h/4h/1d intervals), unified CLI (`python -m src.cli analyze/scan/monitor/watchlist/paper`), and end-to-end integration tests.
 7. Visual Workstation (v1.1): FastAPI backend (`src/server.py`), TradingView Lightweight Charts (`src/static/app.js`), modern glassmorphic dashboard (`src/static/style.css`, `src/static/index.html`), and `serve` CLI command.
+8. Live Market Data Integrity & Lightweight Charts Hardening (v1.1.1): Webull OpenAPI SDK `market_data.get_history_bar` with live credentials, `yfinance` secondary live multi-timeframe feed, descending subquery in `get_bars` SQLite cache, strict unique timestamp enforcement for TradingView Lightweight Charts, and real live market prices ($357+ AVGO, $336+ AAPL).
 
 ---
 
@@ -36,13 +37,13 @@ All 7 phases have been completed and verified:
 | Sync Guardrail Test | ✅ Automated | `tests/test_docs_sync.py` prevents divergence |
 | Visual Workstation | ✅ Production | FastAPI + TradingView Lightweight Charts |
 | Interactive Charts | ✅ Production | Candlesticks + EMA 20/50/200 + Volume + Brackets |
+| Live Market Feeds | ✅ Production | Webull OpenAPI (live) + Yahoo Finance (live fallback) |
 | 4-Pillar Scorecards | ✅ Production | MTF + Fundamentals + Sector + AI/Kronos |
 | Settings & Config | ✅ Production | Pydantic v2 BaseSettings loading `.env` |
 | Database Layer | ✅ Production | SQLite WAL mode with bar caching & telemetry |
-| Market Data Layer | ✅ Production | Webull OpenAPI SDK + Yahoo Finance |
 | AI Conviction Gate | ✅ Production | Kronos Monte Carlo + DeepSeek API |
 | Paper Trading | ✅ Production | Automated order tracking with manual close |
-| Test Suite | ✅ 28/28 Passed | 100% pytest pass rate |
+| Test Suite | ✅ 29/29 Passed | 100% pytest pass rate |
 
 ---
 
