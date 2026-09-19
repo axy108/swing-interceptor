@@ -47,7 +47,7 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Interactive CLI (`python -m src.cli analyze AAPL`, `python -m src.cli monitor`) with Windows UTF-8 support
 - [x] End-to-end integration tests (`tests/test_e2e.py`) & operational documentation (`README.md`)
 
-### 🎨 Phase 7: v1.1 Visual Workstation & Interactive Charts (Completed ✅)
+### 🎨 Phase 7: v1.1 Visual Workstation & Architecture Diagrams (Completed ✅)
 - [x] FastAPI server (`src/server.py`) serving static files and REST API endpoints
 - [x] TradingView Lightweight Charts integration (`src/static/app.js`) rendering candlesticks, EMA 20/50/200, volume, and Entry/SL/TP brackets
 - [x] Dark glassmorphism workstation UI (`src/static/style.css`, `src/static/index.html`) with 4-pillar scorecard grid
@@ -55,6 +55,7 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Live intercepted signals feed & paper trading portfolio visualizer with manual close action
 - [x] CLI `serve` command (`python -m src.cli serve --port 8000`)
 - [x] API test suite in `tests/test_server.py` (27/27 total passing tests)
+- [x] Comprehensive System Architecture Specification & Diagrams (`docs/ARCHITECTURE.md`)
 
 ---
 
