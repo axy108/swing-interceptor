@@ -42,16 +42,16 @@ This file tracks every atomic task, test status, and implementation detail acros
 
 ---
 
-## Phase 5: High-Capital Position Sizing & Discord Alerts (Next Up)
-- [ ] **TASK-023**: Build High-Capital Position Sizing Engine (`src/risk/sizing.py`) for $100k-$300k positions targeting $5k-$10k profit.
-- [ ] **TASK-024**: Implement Discord Webhook Rich Embed Dispatcher (`src/alerts/discord.py`).
-- [ ] **TASK-025**: Implement Paper Trading Journal & Position Tracker (`src/execution/paper.py`).
-- [ ] **TASK-026**: Write unit tests for risk sizing, Discord embed formatting, and paper trading calculations.
+## Phase 5: High-Capital Position Sizing & Discord Alerts
+- [x] **TASK-023**: Build High-Capital Position Sizing Engine (`src/risk/sizing.py`) for $100k-$300k positions targeting $5k-$10k profit.
+- [x] **TASK-024**: Implement Discord Webhook Rich Embed Dispatcher (`src/alerts/discord.py`).
+- [x] **TASK-025**: Implement Paper Trading Journal & Position Tracker (`src/execution/paper.py`).
+- [x] **TASK-026**: Write unit tests for risk sizing, Discord embed formatting, and paper trading calculations (`tests/test_risk_and_alerts.py`).
 
 ---
 
-## Phase 6: Continuous Monitoring Scheduler & CLI
+## Phase 6: Continuous Monitoring Scheduler & CLI (Next Up)
 - [ ] **TASK-027**: Implement async monitoring daemon (`src/monitor/daemon.py`) with 1h, 4h, and 1d schedules.
 - [ ] **TASK-028**: Build unified CLI (`src/cli.py`) for on-demand analysis and daemon execution.
-- [ ] **TASK-029**: Full end-to-end integration tests.
-- [ ] **TASK-030**: Complete project README and operational runbook.
+- [ ] **TASK-029**: Full end-to-end integration tests (`tests/test_e2e.py`).
+- [ ] **TASK-030**: Complete project README and operational runbook (`README.md`).
