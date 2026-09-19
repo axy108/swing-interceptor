@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
 from src.config import get_settings
@@ -47,13 +47,18 @@ class HighCapitalSizingCalculator:
         target_capital = round(target_capital / 5000.0) * 5000.0
         target_capital = max(settings.capital_per_trade_min, min(settings.capital_per_trade_max, target_capital))
 
+        # Guard against zero/negative prices from rejected LLM outputs
+        safe_entry = max(0.01, float(entry_price))
+        safe_tp = max(safe_entry + 0.01, float(take_profit))
+        safe_sl = max(0.01, min(safe_entry - 0.01, float(stop_loss)))
+
         # 2. Compute shares
-        shares = int(target_capital // entry_price)
-        actual_capital = round(shares * entry_price, 2)
+        shares = int(target_capital // safe_entry)
+        actual_capital = round(shares * safe_entry, 2)
 
         # 3. Price deltas
-        gain_per_share = max(0.01, take_profit - entry_price)
-        risk_per_share = max(0.01, entry_price - stop_loss)
+        gain_per_share = max(0.01, safe_tp - safe_entry)
+        risk_per_share = max(0.01, safe_entry - safe_sl)
 
         # 4. Projected Dollar Returns & Losses
         projected_profit_usd = round(shares * gain_per_share, 2)
@@ -61,16 +66,16 @@ class HighCapitalSizingCalculator:
         
         # If projected profit is below minimum target ($5,000), adjust shares if within risk bounds
         if projected_profit_usd < settings.target_profit_min and actual_capital * 1.25 <= settings.capital_per_trade_max:
-            needed_shares = int(settings.target_profit_min // gain_per_share) + 1
-            new_capital = needed_shares * entry_price
+            needed_shares = int(settings.target_profit_min // max(0.01, gain_per_share)) + 1
+            new_capital = needed_shares * safe_entry
             if new_capital <= settings.capital_per_trade_max:
                 shares = needed_shares
-                actual_capital = round(shares * entry_price, 2)
+                actual_capital = round(shares * safe_entry, 2)
                 projected_profit_usd = round(shares * gain_per_share, 2)
                 projected_loss_usd = round(shares * risk_per_share, 2)
 
         rr_ratio = round(projected_profit_usd / max(1.0, projected_loss_usd), 2)
-        return_pct = round((gain_per_share / entry_price) * 100.0, 2)
+        return_pct = round((gain_per_share / safe_entry) * 100.0, 2)
 
         # 5. Liquidity verification (Position must be < 0.5% of daily dollar volume to avoid slippage)
         is_liquid = dollar_volume_daily >= settings.min_dollar_volume_daily and (actual_capital / max(1.0, dollar_volume_daily)) <= 0.005

@@ -147,11 +147,15 @@ class SwingMonitoringDaemon:
         )
 
         # 10. Position Sizing ($100k - $300k, $5k - $10k target profit)
+        entry_p = ai_result.suggested_entry if ai_result.suggested_entry > 0 else triggered_setup["trigger_price"]
+        sl_p = ai_result.suggested_stop_loss if ai_result.suggested_stop_loss > 0 else triggered_setup["suggested_stop_loss"]
+        tp_p = ai_result.suggested_take_profit if ai_result.suggested_take_profit > 0 else triggered_setup["suggested_take_profit"]
+
         sizing = self.sizer.calculate_sizing(
             symbol=symbol,
-            entry_price=ai_result.suggested_entry,
-            stop_loss=ai_result.suggested_stop_loss,
-            take_profit=ai_result.suggested_take_profit,
+            entry_price=entry_p,
+            stop_loss=sl_p,
+            take_profit=tp_p,
             conviction_score=ai_result.confidence_score,
             dollar_volume_daily=profile.get("dollar_volume_est", 500_000_000.0)
         )
