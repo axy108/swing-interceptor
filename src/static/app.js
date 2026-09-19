@@ -10,7 +10,21 @@ let volumeSeries = null;
 let ema20Series = null;
 let ema50Series = null;
 let ema200Series = null;
+let kronosSeries = null;
+let kronosUpperSeries = null;
+let kronosLowerSeries = null;
 let activePriceLines = [];
+let currentExecutionPlan = null;
+let currentKronosData = null;
+
+let indicatorVisibility = {
+    ema200: true,
+    ema50: true,
+    ema20: true,
+    kronos: true,
+    levels: true,
+    volume: true,
+};
 
 document.addEventListener("DOMContentLoaded", () => {
     // Detect deep link ticker from URL (e.g. ?symbol=NVDA or #NVDA)
@@ -21,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     initChart();
     setupEventListeners();
+    setupIndicatorToggles();
+    initHotReload();
     refreshAll();
     
     // Support browser Back/Forward navigation with deep links
@@ -130,6 +146,34 @@ function initChart() {
         title: "EMA 200",
     });
 
+    // 4. Kronos Neural & Monte Carlo Forecast Series
+    kronosUpperSeries = chart.addLineSeries({
+        color: "rgba(255, 118, 172, 0.45)",
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dotted,
+        title: "Kronos 80% Bound",
+        priceLineVisible: false,
+        lastValueVisible: false,
+    });
+
+    kronosLowerSeries = chart.addLineSeries({
+        color: "rgba(255, 118, 172, 0.45)",
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dotted,
+        title: "Kronos 20% Bound",
+        priceLineVisible: false,
+        lastValueVisible: false,
+    });
+
+    kronosSeries = chart.addLineSeries({
+        color: "#ff76ac",
+        lineWidth: 2,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        title: "Kronos Forecast",
+        priceLineVisible: false,
+        lastValueVisible: true,
+    });
+
     // Responsive resize handler
     window.addEventListener("resize", () => {
         if (chart && container) {
@@ -219,6 +263,22 @@ async function loadChartData(symbol, timeframe) {
         ema50Series.setData(data.ema_50 || []);
         ema200Series.setData(data.ema_200 || []);
 
+        // Render Kronos forecast if present in bars data or saved state
+        if (data.kronos_forecast) {
+            currentKronosData = data.kronos_forecast;
+            renderKronosTrajectory(data.kronos_forecast, timeframe);
+        } else if (currentKronosData) {
+            renderKronosTrajectory(currentKronosData, timeframe);
+        }
+
+        // Apply active execution plan price lines
+        if (currentExecutionPlan) {
+            redrawPriceLines(currentExecutionPlan);
+        }
+
+        // Apply active indicator visibility settings
+        applyAllIndicatorVisibility();
+
         chart.timeScale().fitContent();
     } catch (e) {
         console.error("Error loading chart bars for " + symbol + ":", e);
@@ -239,6 +299,10 @@ async function runDeepDive(symbol) {
         updateExecutionPlan(data);
         const evalTime = data.evaluated_at || new Date().toISOString().replace("T", " ").slice(0, 19);
         updateDeepDiveIndicator(evalTime);
+        if (data.kronos) {
+            currentKronosData = data.kronos;
+            renderKronosTrajectory(data.kronos, currentTimeframe);
+        }
         await loadSignals();
         await loadPaperTrades();
     } catch (e) {
@@ -285,35 +349,16 @@ function updateScorecards(data) {
     document.getElementById("ai-decision").innerText = ai.status || "EVALUATED";
 }
 
-function updateExecutionPlan(data) {
-    const banner = document.getElementById("plan-banner");
-    const badge = document.getElementById("setup-badge");
-
-    if (!data.triggered) {
-        banner.style.display = "none";
-        badge.style.display = "none";
-        return;
-    }
-
-    const sig = data.signal || {};
-    const sizing = data.sizing || {};
-    const ai = data.ai_result || {};
-
-    banner.style.display = "flex";
-    badge.style.display = "inline-block";
-    badge.innerText = sig.setup_name;
-
-    document.getElementById("plan-setup-name").innerText = sig.setup_name;
-    document.getElementById("plan-conviction").innerText = `⭐ ${ai.confidence_score}/10 (${ai.status})`;
-    document.getElementById("plan-rationale").innerText = ai.rationale || "";
-    document.getElementById("plan-capital").innerText = `$${(sizing.allocated_capital || 100000).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-    document.getElementById("plan-profit").innerText = `+$${(sizing.target_profit_usd || 5000).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-    document.getElementById("plan-rr").innerText = `${sizing.risk_reward_ratio || 2.5}:1`;
-
-    // Draw Price Lines on Chart
+function redrawPriceLines(data) {
+    if (!candleSeries) return;
     activePriceLines.forEach((l) => candleSeries.removePriceLine(l));
     activePriceLines = [];
 
+    if (indicatorVisibility.levels === false) {
+        return; // Suppress drawing when levels indicator is toggled off
+    }
+
+    const sig = (data && data.signal) || {};
     if (sig.suggested_entry) {
         const entryLine = candleSeries.createPriceLine({
             price: sig.suggested_entry,
@@ -346,6 +391,38 @@ function updateExecutionPlan(data) {
         });
         activePriceLines.push(tpLine);
     }
+}
+
+function updateExecutionPlan(data) {
+    currentExecutionPlan = data;
+    const banner = document.getElementById("plan-banner");
+    const badge = document.getElementById("setup-badge");
+
+    if (!data || !data.triggered) {
+        if (banner) banner.style.display = "none";
+        if (badge) badge.style.display = "none";
+        redrawPriceLines(null);
+        return;
+    }
+
+    const sig = data.signal || {};
+    const sizing = data.sizing || {};
+    const ai = data.ai_result || {};
+
+    if (banner) banner.style.display = "flex";
+    if (badge) {
+        badge.style.display = "inline-block";
+        badge.innerText = sig.setup_name;
+    }
+
+    document.getElementById("plan-setup-name").innerText = sig.setup_name;
+    document.getElementById("plan-conviction").innerText = `⭐ ${ai.confidence_score}/10 (${ai.status})`;
+    document.getElementById("plan-rationale").innerText = ai.rationale || "";
+    document.getElementById("plan-capital").innerText = `$${(sizing.allocated_capital || 100000).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+    document.getElementById("plan-profit").innerText = `+$${(sizing.target_profit_usd || 5000).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+    document.getElementById("plan-rr").innerText = `${sizing.risk_reward_ratio || 2.5}:1`;
+
+    redrawPriceLines(data);
 }
 
 function formatRelativeTime(isoString) {
@@ -405,6 +482,9 @@ function updateDeepDiveIndicator(evaluatedAt) {
 }
 
 function resetEvaluation() {
+    currentExecutionPlan = null;
+    currentKronosData = null;
+    renderKronosTrajectory(null);
     updateDeepDiveIndicator(null);
 
     // Hide execution plan banner and setup badge
@@ -505,6 +585,10 @@ async function loadSavedEvaluation(symbol) {
             updateScorecards(data.data);
             updateExecutionPlan(data.data);
             updateDeepDiveIndicator(data.data.evaluated_at || data.data.created_at);
+            if (data.data.kronos) {
+                currentKronosData = data.data.kronos;
+                renderKronosTrajectory(data.data.kronos, currentTimeframe);
+            }
         } else {
             resetEvaluation();
         }
@@ -703,5 +787,191 @@ async function toggleDaemon() {
         }
     } catch (e) {
         console.error("Error toggling daemon:", e);
+    }
+}
+
+// ==============================================================================
+// Kronos Neural & Monte Carlo Trajectory Forecast Visualizer
+// ==============================================================================
+function renderKronosTrajectory(kronosData, timeframe) {
+    if (!kronosSeries || !kronosUpperSeries || !kronosLowerSeries) return;
+
+    const overlay = document.getElementById("kronos-chart-overlay");
+
+    if (!kronosData || !kronosData.trajectory || kronosData.trajectory.length === 0) {
+        kronosSeries.setData([]);
+        kronosUpperSeries.setData([]);
+        kronosLowerSeries.setData([]);
+        kronosSeries.setMarkers([]);
+        if (overlay) overlay.style.display = "none";
+        return;
+    }
+
+    const trajectory = kronosData.trajectory;
+    const tf = timeframe || currentTimeframe;
+
+    const meanPoints = [];
+    const upperPoints = [];
+    const lowerPoints = [];
+
+    trajectory.forEach((step) => {
+        let timeVal = step.time;
+        if (tf !== "1d" && tf !== "1w" && step.timestamp) {
+            timeVal = step.timestamp;
+        }
+        meanPoints.push({ time: timeVal, value: step.predicted_price });
+        upperPoints.push({ time: timeVal, value: step.upper_bound });
+        lowerPoints.push({ time: timeVal, value: step.lower_bound });
+    });
+
+    kronosSeries.setData(meanPoints);
+    kronosUpperSeries.setData(upperPoints);
+    kronosLowerSeries.setData(lowerPoints);
+
+    // Marker on the final predicted forward step
+    if (meanPoints.length > 0) {
+        const lastPt = meanPoints[meanPoints.length - 1];
+        const targetPrice = kronosData.suggested_target_take_profit || lastPt.value;
+        const winProb = kronosData.win_probability_pct || 50;
+        const expRet = kronosData.expected_return_pct || 0;
+
+        kronosSeries.setMarkers([
+            {
+                time: lastPt.time,
+                position: "aboveBar",
+                color: "#ff76ac",
+                shape: "arrowDown",
+                text: `Kronos Target: $${targetPrice} (${winProb}% Win, +${expRet}%)`,
+            },
+        ]);
+    }
+
+    // Update on-chart floating overlay badge
+    if (overlay) {
+        overlay.style.display = "flex";
+        const probEl = document.getElementById("kronos-overlay-prob");
+        const retEl = document.getElementById("kronos-overlay-return");
+        const targetEl = document.getElementById("kronos-overlay-target");
+
+        if (probEl) probEl.innerText = `${kronosData.win_probability_pct}% Win`;
+        if (retEl) {
+            const ret = kronosData.expected_return_pct || 0;
+            retEl.innerText = `${ret >= 0 ? "+" : ""}${ret}% Exp`;
+            retEl.className = `kronos-metric-val ${ret >= 0 ? "green" : "red"}`;
+        }
+        if (targetEl) {
+            targetEl.innerText = `Target: $${kronosData.suggested_target_take_profit || "--"}`;
+        }
+    }
+}
+
+// ==============================================================================
+// Indicator Visibility Management (Show / Hide Controls)
+// ==============================================================================
+function setupIndicatorToggles() {
+    const saved = localStorage.getItem("swing_indicator_visibility");
+    if (saved) {
+        try {
+            indicatorVisibility = Object.assign(indicatorVisibility, JSON.parse(saved));
+        } catch (e) {}
+    }
+
+    document.querySelectorAll(".legend-toggle-btn").forEach((btn) => {
+        const ind = btn.getAttribute("data-indicator");
+        if (!ind) return;
+
+        const isVisible = indicatorVisibility[ind] !== false;
+        updateIndicatorButtonUI(btn, isVisible);
+        applyIndicatorVisibility(ind, isVisible);
+
+        btn.addEventListener("click", () => {
+            const current = indicatorVisibility[ind] !== false;
+            const nextState = !current;
+            indicatorVisibility[ind] = nextState;
+            try {
+                localStorage.setItem("swing_indicator_visibility", JSON.stringify(indicatorVisibility));
+            } catch (e) {}
+
+            updateIndicatorButtonUI(btn, nextState);
+            applyIndicatorVisibility(ind, nextState);
+        });
+    });
+}
+
+function updateIndicatorButtonUI(btn, isVisible) {
+    const eye = btn.querySelector(".eye-icon");
+    if (isVisible) {
+        btn.classList.remove("dimmed");
+        btn.classList.add("active");
+        if (eye) eye.className = "fa-solid fa-eye eye-icon";
+    } else {
+        btn.classList.remove("active");
+        btn.classList.add("dimmed");
+        if (eye) eye.className = "fa-solid fa-eye-slash eye-icon";
+    }
+}
+
+function applyIndicatorVisibility(ind, isVisible) {
+    if (ind === "ema200" && ema200Series) {
+        ema200Series.applyOptions({ visible: isVisible });
+    } else if (ind === "ema50" && ema50Series) {
+        ema50Series.applyOptions({ visible: isVisible });
+    } else if (ind === "ema20" && ema20Series) {
+        ema20Series.applyOptions({ visible: isVisible });
+    } else if (ind === "volume" && volumeSeries) {
+        volumeSeries.applyOptions({ visible: isVisible });
+    } else if (ind === "kronos") {
+        if (kronosSeries) kronosSeries.applyOptions({ visible: isVisible });
+        if (kronosUpperSeries) kronosUpperSeries.applyOptions({ visible: isVisible });
+        if (kronosLowerSeries) kronosLowerSeries.applyOptions({ visible: isVisible });
+        const overlay = document.getElementById("kronos-chart-overlay");
+        if (overlay) {
+            overlay.style.opacity = isVisible ? "1" : "0.2";
+        }
+    } else if (ind === "levels") {
+        if (candleSeries) {
+            if (!isVisible) {
+                activePriceLines.forEach((l) => candleSeries.removePriceLine(l));
+                activePriceLines = [];
+            } else if (currentExecutionPlan) {
+                redrawPriceLines(currentExecutionPlan);
+            }
+        }
+    }
+}
+
+function applyAllIndicatorVisibility() {
+    Object.keys(indicatorVisibility).forEach((key) => {
+        applyIndicatorVisibility(key, indicatorVisibility[key] !== false);
+    });
+}
+
+// ==============================================================================
+// Live Hot Reloading (Browser SSE Client)
+// ==============================================================================
+function initHotReload() {
+    try {
+        const es = new EventSource("/api/dev/live-reload");
+        const dot = document.getElementById("live-reload-dot");
+        const text = document.getElementById("live-reload-text");
+
+        es.onopen = () => {
+            if (dot) dot.className = "dot green";
+            if (text) text.innerText = "Hot Reload: Active";
+        };
+
+        es.onmessage = (e) => {
+            if (e.data === "reload") {
+                console.log("[HotReload] Static assets updated, reloading page...");
+                window.location.reload();
+            }
+        };
+
+        es.onerror = () => {
+            if (dot) dot.className = "dot amber";
+            if (text) text.innerText = "Hot Reload: Reconnecting...";
+        };
+    } catch (err) {
+        console.warn("Hot reload SSE could not initialize:", err);
     }
 }

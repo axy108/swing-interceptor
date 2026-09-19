@@ -88,6 +88,18 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-049**: Add database and server endpoint tests for deep dive persistence (`tests/test_database.py`, `tests/test_server.py`).
 - [x] **TASK-050**: Add deep dive timestamp pill in toolbar and scorecard header with relative time calculation in `src/static/index.html`, `src/static/style.css`, and `src/static/app.js`.
 
+---
+
+## Phase 10: Hot Reloading, Chart Indicator Toggles & Kronos AI Forecast Visualization
+- [x] **TASK-051**: Implement live reload SSE endpoint (`/api/dev/live-reload`) in `src/server.py` and CLI `--reload` flag in `src/cli.py`.
+- [x] **TASK-052**: Build interactive chart legend toggle controls (`#chart-indicators-bar`) with eye icons in `src/static/index.html` and `src/static/style.css`.
+- [x] **TASK-053**: Add indicator visibility state manager and `localStorage` persistence in `src/static/app.js` to toggle EMA 20/50/200, volume, levels, and Kronos.
+- [x] **TASK-054**: Enhance `KronosPredictorEngine.forecast_trajectory` in `src/ai/kronos.py` to calculate multi-bar trajectories (`mean`, `upper_bound`, `lower_bound`).
+- [x] **TASK-055**: Plot Kronos AI forecast trajectories and target projection markers on TradingView Lightweight Charts in `src/static/app.js`.
+- [x] **TASK-056**: Add on-chart Kronos forecast badge (`#kronos-chart-overlay`) displaying predicted win probability, expected return, and price target.
+- [x] **TASK-057**: Add automated tests for Kronos trajectories, live reload SSE, and bars endpoint integration in `tests/test_ai.py` and `tests/test_server.py`.
+
+
 
 
 

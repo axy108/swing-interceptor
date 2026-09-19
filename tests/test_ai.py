@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 import pandas as pd
 from src.ai.kronos import KronosPredictorEngine
 from src.ai.validator import DeepSeekAIValidator, AIValidationResult
@@ -21,6 +21,13 @@ def test_kronos_predictor_statistical_monte_carlo():
     assert 0 <= forecast["win_probability_pct"] <= 100
     assert forecast["suggested_var_stop_loss"] > 0
     assert forecast["suggested_target_take_profit"] > 0
+    assert "trajectory" in forecast
+    assert len(forecast["trajectory"]) == 10
+    first_step = forecast["trajectory"][0]
+    assert "time" in first_step
+    assert "predicted_price" in first_step
+    assert "upper_bound" in first_step
+    assert "lower_bound" in first_step
 
 def test_ai_validator_deterministic_fallback():
     validator = DeepSeekAIValidator()

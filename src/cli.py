@@ -122,11 +122,11 @@ def cmd_paper():
     table.add_row("Win Rate", f"{summary['win_rate_pct']}%")
     table.add_row("Total Realized PnL", f"${summary['total_realized_pnl']:,.2f}")
 
-def cmd_serve(host: str = "127.0.0.1", port: int = 8000):
+def cmd_serve(host: str = "127.0.0.1", port: int = 8000, reload: bool = True):
     """Launches the SwingInterceptor Visual Workstation web server."""
     import uvicorn
-    console.print(f"[bold green]Starting SwingInterceptor Visual Workstation at http://{host}:{port}[/bold green]")
-    uvicorn.run("src.server:app", host=host, port=port, reload=False)
+    console.print(f"[bold green]Starting SwingInterceptor Visual Workstation at http://{host}:{port} (Hot Reload: {'Enabled' if reload else 'Disabled'})[/bold green]")
+    uvicorn.run("src.server:app", host=host, port=port, reload=reload, reload_dirs=["src"] if reload else None)
 
 def main():
     parser = argparse.ArgumentParser(description="SwingInterceptor CLI")
@@ -136,6 +136,8 @@ def main():
     p_serve = subparsers.add_parser("serve", help="Launch Visual Workstation Web Dashboard")
     p_serve.add_argument("--host", type=str, default="127.0.0.1", help="Host address (default: 127.0.0.1)")
     p_serve.add_argument("--port", type=int, default=8000, help="Port number (default: 8000)")
+    p_serve.add_argument("--reload", action="store_true", default=True, help="Enable auto-reload on code/static changes (default: True)")
+    p_serve.add_argument("--no-reload", dest="reload", action="store_false", help="Disable auto-reload")
 
     # analyze
     p_analyze = subparsers.add_parser("analyze", help="Analyze a single ticker")
@@ -158,7 +160,7 @@ def main():
     args = parser.parse_args()
 
     if args.command == "serve":
-        cmd_serve(args.host, args.port)
+        cmd_serve(args.host, args.port, args.reload)
     elif args.command == "analyze":
         cmd_analyze(args.symbol)
     elif args.command == "scan":

@@ -365,17 +365,115 @@ body {
     top: 20px;
     left: 32px;
     display: flex;
-    gap: 14px;
+    align-items: center;
+    gap: 8px;
     font-size: 11px;
     font-family: var(--font-mono);
     z-index: 5;
-    background: rgba(10, 12, 16, 0.7);
-    padding: 4px 10px;
-    border-radius: 4px;
+    background: rgba(10, 12, 16, 0.85);
+    padding: 5px 8px;
+    border-radius: 6px;
     border: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
 }
-.legend-item { display: flex; align-items: center; gap: 6px; }
-.legend-color { width: 10px; height: 3px; border-radius: 2px; }
+
+.legend-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    color: var(--text-primary);
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.legend-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-subtle);
+}
+
+.legend-toggle-btn.dimmed {
+    opacity: 0.45;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    background: transparent;
+}
+
+.legend-toggle-btn .eye-icon {
+    font-size: 10px;
+    color: var(--color-cyan);
+    margin-left: 2px;
+}
+
+.legend-toggle-btn.dimmed .eye-icon {
+    color: var(--color-red);
+    text-decoration: none;
+}
+
+.legend-color {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.legend-toggle-btn.dimmed .legend-color {
+    filter: grayscale(1);
+    opacity: 0.5;
+}
+
+/* Kronos On-Chart Overlay */
+.kronos-chart-overlay {
+    position: absolute;
+    top: 20px;
+    right: 32px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: rgba(12, 14, 22, 0.88);
+    border: 1px solid rgba(255, 118, 172, 0.35);
+    border-radius: 6px;
+    padding: 5px 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+}
+
+.kronos-badge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ff76ac;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(255, 118, 172, 0.4);
+}
+
+.kronos-metric-val {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+}
+
+.kronos-metric-val.green {
+    color: var(--color-green);
+    background: rgba(46, 213, 115, 0.08);
+}
+
+.kronos-metric-val.cyan {
+    color: var(--color-cyan);
+    background: rgba(0, 210, 255, 0.08);
+}
 
 /* 4-Pillar Scorecard */
 .scorecard-grid {

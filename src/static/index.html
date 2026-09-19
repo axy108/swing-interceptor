@@ -34,6 +34,11 @@
                 <span id="daemon-text">Daemon: Standby</span>
             </div>
 
+            <div class="market-chip" id="live-reload-chip" title="Live reload connected">
+                <span id="live-reload-dot" class="dot green"></span>
+                <span id="live-reload-text">Hot Reload: Active</span>
+            </div>
+
             <button id="btn-toggle-daemon" class="btn btn-secondary">
                 <i class="fa-solid fa-play"></i> Start Monitor
             </button>
@@ -115,13 +120,41 @@
 
             <!-- Chart Canvas -->
             <div class="chart-wrapper">
-                <div class="chart-legend">
-                    <div class="legend-item"><span class="legend-color" style="background: #ffbd2e;"></span> <span>EMA 200</span></div>
-                    <div class="legend-item"><span class="legend-color" style="background: #1e90ff;"></span> <span>EMA 50</span></div>
-                    <div class="legend-item"><span class="legend-color" style="background: #00d2ff;"></span> <span>EMA 20</span></div>
-                    <div class="legend-item"><span class="legend-color" style="background: #2ed573;"></span> <span>Target ($)</span></div>
-                    <div class="legend-item"><span class="legend-color" style="background: #ff4757;"></span> <span>Stop ($)</span></div>
+                <div class="chart-legend" id="chart-indicators-bar">
+                    <button class="legend-toggle-btn active" data-indicator="ema200" title="Click to toggle EMA 200">
+                        <span class="legend-color" style="background: #ffbd2e;"></span>
+                        <span>EMA 200</span>
+                        <i class="fa-solid fa-eye eye-icon"></i>
+                    </button>
+                    <button class="legend-toggle-btn active" data-indicator="ema50" title="Click to toggle EMA 50">
+                        <span class="legend-color" style="background: #1e90ff;"></span>
+                        <span>EMA 50</span>
+                        <i class="fa-solid fa-eye eye-icon"></i>
+                    </button>
+                    <button class="legend-toggle-btn active" data-indicator="ema20" title="Click to toggle EMA 20">
+                        <span class="legend-color" style="background: #00d2ff;"></span>
+                        <span>EMA 20</span>
+                        <i class="fa-solid fa-eye eye-icon"></i>
+                    </button>
+                    <button class="legend-toggle-btn active" data-indicator="kronos" title="Click to toggle Kronos AI Neural/MC Forecast">
+                        <span class="legend-color" style="background: #ff76ac; box-shadow: 0 0 6px rgba(255, 118, 172, 0.7);"></span>
+                        <span>Kronos AI</span>
+                        <i class="fa-solid fa-eye eye-icon"></i>
+                    </button>
+                    <button class="legend-toggle-btn active" data-indicator="levels" title="Click to toggle Target & Stop Price Lines">
+                        <span class="legend-color" style="background: #2ed573;"></span>
+                        <span>Targets & Stops</span>
+                        <i class="fa-solid fa-eye eye-icon"></i>
+                    </button>
                 </div>
+
+                <div id="kronos-chart-overlay" class="kronos-chart-overlay" style="display: none;" title="Kronos Neural & Monte Carlo 10-Bar Forecast">
+                    <span class="kronos-badge-chip"><i class="fa-solid fa-brain"></i> Kronos Prediction</span>
+                    <span id="kronos-overlay-prob" class="kronos-metric-val">--% Win</span>
+                    <span id="kronos-overlay-return" class="kronos-metric-val green">+--% Exp</span>
+                    <span id="kronos-overlay-target" class="kronos-metric-val cyan">Target: $0.00</span>
+                </div>
+
                 <div id="chart-container"></div>
             </div>
 

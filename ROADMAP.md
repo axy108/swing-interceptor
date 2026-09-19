@@ -73,6 +73,14 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Implement URL deep linking (`?symbol=SYM` and `#SYM`) with browser history navigation while keeping signals and paper portfolio independent
 - [x] Add visual evaluation timestamp indicator and relative time tracking ("Deep Dive: 5m ago") to inform user when to refresh data
 
+### 🔥 Phase 10: Hot Reloading, Chart Indicator Toggles & Kronos AI Forecast Visualization (Completed ✅)
+- [x] Implement live browser hot reloading via SSE (`/api/dev/live-reload`) and CLI `--reload` flag (`src/server.py`, `src/cli.py`)
+- [x] Add interactive chart legend toggles to show/hide indicators (EMA 20, EMA 50, EMA 200, Volume, Targets & Stops, Kronos AI)
+- [x] Extend Kronos predictor engine to generate forward multi-bar price path trajectories (mean forecast, 80th/20th percentile confidence envelopes)
+- [x] Render Kronos neural/MC predictions directly on TradingView Lightweight Charts with forward time projections and target markers
+- [x] Add on-chart Kronos AI forecast summary badge with win probability and expected return
+- [x] Unit & integration tests for Kronos trajectory generation, live reload SSE endpoint, and bars endpoint forecast attachment (33/33 tests passing)
+
 ---
 
 ## 🚀 Future Roadmap & Enhancements (v1.2+)

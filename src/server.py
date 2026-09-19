@@ -7,7 +7,7 @@ from typing import Dict, Any, Optional, List
 import pandas as pd
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from src.config import get_settings, is_market_open
@@ -61,6 +61,46 @@ def get_system_status():
         "tracked_symbols_count": len(symbols),
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
     }
+
+@app.get("/api/dev/live-reload")
+async def live_reload_sse():
+    """
+    Server-Sent Events (SSE) stream for hot reloading the browser UI.
+    Watches mtime of files in src/static and sends 'data: reload\n\n' on changes.
+    """
+    async def event_generator():
+        def get_mtimes():
+            mtimes = {}
+            for root, _, files in os.walk(static_dir):
+                for f in files:
+                    fp = os.path.join(root, f)
+                    try:
+                        mtimes[fp] = os.path.getmtime(fp)
+                    except OSError:
+                        pass
+            return mtimes
+
+        last_mtimes = get_mtimes()
+        yield "data: connected\n\n"
+
+        while True:
+            await asyncio.sleep(0.6)
+            current_mtimes = get_mtimes()
+            if current_mtimes != last_mtimes:
+                last_mtimes = current_mtimes
+                yield "data: reload\n\n"
+            else:
+                yield ": keepalive\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"
+        }
+    )
 
 @app.get("/api/watchlist")
 def get_watchlist():
@@ -144,6 +184,12 @@ def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250, refresh
         if 'ema_200' in row and not pd.isna(row['ema_200']) and float(row['ema_200']) > 0:
             ema_200_line.append({"time": time_val, "value": round(float(row['ema_200']), 2)})
 
+    # Attach saved Kronos forecast if available
+    saved_eval = get_latest_deep_dive_evaluation(sym)
+    kronos_forecast = None
+    if saved_eval and isinstance(saved_eval, dict):
+        kronos_forecast = saved_eval.get("kronos")
+
     return {
         "symbol": sym,
         "timeframe": timeframe,
@@ -153,6 +199,7 @@ def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250, refresh
         "ema_20": ema_20_line,
         "ema_50": ema_50_line,
         "ema_200": ema_200_line,
+        "kronos_forecast": kronos_forecast,
         "indicators": {
             "atr_14": round(float(df['atr_14'].iloc[-1]), 2) if 'atr_14' in df else 0,
             "rsi_14": round(float(df['rsi_14'].iloc[-1]), 1) if 'rsi_14' in df else 50,

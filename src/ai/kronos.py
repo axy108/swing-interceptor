@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import math
 import numpy as np
 import pandas as pd
@@ -68,7 +68,9 @@ class KronosPredictorEngine:
                 "expected_max_drawdown_pct": 0.0,
                 "suggested_var_stop_loss": 0.0,
                 "suggested_target_take_profit": 0.0,
-                "engine_mode": "INSUFFICIENT_DATA"
+                "engine_mode": "INSUFFICIENT_DATA",
+                "forecast_horizon": forecast_horizon,
+                "trajectory": []
             }
 
         curr_close = float(df['close'].iloc[-1])
@@ -96,6 +98,42 @@ class KronosPredictorEngine:
 
         terminal_prices = paths[:, -1]
         returns_pct = (terminal_prices - curr_close) / curr_close
+
+        # Trajectory envelopes
+        mean_path = np.mean(paths, axis=0)
+        upper_path = np.percentile(paths, 80, axis=0)
+        lower_path = np.percentile(paths, 20, axis=0)
+
+        # Build trajectory time series
+        try:
+            if 'timestamp' in df and not df['timestamp'].empty:
+                last_dt = pd.to_datetime(df['timestamp'].iloc[-1])
+            else:
+                last_dt = pd.Timestamp.now()
+        except Exception:
+            last_dt = pd.Timestamp.now()
+
+        curr_dt = last_dt
+        trajectory = []
+        for t in range(forecast_horizon):
+            if t == 0:
+                step_time_str = last_dt.strftime('%Y-%m-%d')
+                step_unix_ts = int(last_dt.timestamp())
+            else:
+                curr_dt = curr_dt + pd.Timedelta(days=1)
+                while curr_dt.weekday() >= 5:  # Skip Saturday (5) and Sunday (6)
+                    curr_dt = curr_dt + pd.Timedelta(days=1)
+                step_time_str = curr_dt.strftime('%Y-%m-%d')
+                step_unix_ts = int(curr_dt.timestamp())
+
+            trajectory.append({
+                "step": t,
+                "time": step_time_str,
+                "timestamp": step_unix_ts,
+                "predicted_price": round(float(mean_path[t]), 2),
+                "upper_bound": round(float(upper_path[t]), 2),
+                "lower_bound": round(float(lower_path[t]), 2)
+            })
 
         if setup_direction == "LONG":
             winning_paths = np.sum(returns_pct > 0)
@@ -129,5 +167,7 @@ class KronosPredictorEngine:
             "expected_max_drawdown_pct": round(expected_max_dd, 2),
             "suggested_var_stop_loss": stop_loss_val,
             "suggested_target_take_profit": take_profit_val,
-            "engine_mode": "NEURAL_TRANSFORMER" if self.initialized else "STATISTICAL_MONTE_CARLO"
+            "engine_mode": "NEURAL_TRANSFORMER" if self.initialized else "STATISTICAL_MONTE_CARLO",
+            "forecast_horizon": forecast_horizon,
+            "trajectory": trajectory
         }

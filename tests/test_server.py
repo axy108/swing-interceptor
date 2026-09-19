@@ -78,3 +78,36 @@ def test_deepdive_endpoint(client):
     assert data["symbol"] == "MSFT"
     assert data["data"]["fundamental_eval"]["quality_score"] == 9.2
 
+def test_bars_endpoint_with_kronos_forecast(client):
+    from src.database import save_deep_dive_evaluation
+    eval_payload = {
+        "symbol": "AAPL",
+        "current_price": 230.0,
+        "triggered": False,
+        "kronos": {
+            "win_probability_pct": 72.0,
+            "expected_return_pct": 5.4,
+            "trajectory": [
+                {"step": 0, "time": "2026-09-18", "predicted_price": 230.0}
+            ]
+        }
+    }
+    save_deep_dive_evaluation("AAPL", eval_payload)
+
+    res = client.get("/api/bars/AAPL?timeframe=1d")
+    assert res.status_code == 200
+    data = res.json()
+    assert "kronos_forecast" in data
+    assert data["kronos_forecast"] is not None
+    assert data["kronos_forecast"]["win_probability_pct"] == 72.0
+
+@pytest.mark.asyncio
+async def test_live_reload_endpoint():
+    from src.server import live_reload_sse
+    resp = await live_reload_sse()
+    assert resp.media_type == "text/event-stream"
+    gen = resp.body_iterator
+    first_event = await anext(gen)
+    assert "data: connected" in first_event
+
+
