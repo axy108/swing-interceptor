@@ -71,6 +71,7 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Expose `GET /api/deepdive/{symbol}` REST endpoint to consult past evaluations on demand
 - [x] Automatically sync 4-pillar scorecards with the active ticker selected on the left
 - [x] Implement URL deep linking (`?symbol=SYM` and `#SYM`) with browser history navigation while keeping signals and paper portfolio independent
+- [x] Add visual evaluation timestamp indicator and relative time tracking ("Deep Dive: 5m ago") to inform user when to refresh data
 
 ---
 

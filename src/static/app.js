@@ -237,6 +237,8 @@ async function runDeepDive(symbol) {
 
         updateScorecards(data);
         updateExecutionPlan(data);
+        const evalTime = data.evaluated_at || new Date().toISOString().replace("T", " ").slice(0, 19);
+        updateDeepDiveIndicator(evalTime);
         await loadSignals();
         await loadPaperTrades();
     } catch (e) {
@@ -346,7 +348,65 @@ function updateExecutionPlan(data) {
     }
 }
 
+function formatRelativeTime(isoString) {
+    if (!isoString) return "Not evaluated yet";
+    try {
+        const cleanIso = isoString.replace(" ", "T") + (isoString.includes("Z") || isoString.includes("+") ? "" : "Z");
+        const evalDate = new Date(cleanIso);
+        const now = new Date();
+        const diffSecs = Math.floor((now - evalDate) / 1000);
+
+        const timePart = isoString.length >= 16 ? isoString.slice(0, 16) : isoString;
+
+        if (isNaN(diffSecs) || diffSecs < 0) {
+            return timePart;
+        }
+
+        if (diffSecs < 60) {
+            return `Just now (${timePart.slice(11, 16)})`;
+        } else if (diffSecs < 3600) {
+            const mins = Math.floor(diffSecs / 60);
+            return `${mins}m ago (${timePart.slice(11, 16)})`;
+        } else if (diffSecs < 86400) {
+            const hours = Math.floor(diffSecs / 3600);
+            return `${hours}h ago (${timePart.slice(11, 16)})`;
+        } else {
+            const days = Math.floor(diffSecs / 86400);
+            return `${days}d ago (${timePart.slice(5, 10)})`;
+        }
+    } catch (e) {
+        return isoString.slice(0, 16);
+    }
+}
+
+function updateDeepDiveIndicator(evaluatedAt) {
+    const pill = document.getElementById("deep-dive-indicator");
+    const timeText = document.getElementById("deep-dive-time-text");
+    const scorecardTime = document.getElementById("eval-time-string");
+
+    if (!evaluatedAt) {
+        if (pill) {
+            pill.classList.remove("fresh");
+            pill.classList.add("pending");
+        }
+        if (timeText) timeText.innerText = "Deep Dive: Pending";
+        if (scorecardTime) scorecardTime.innerText = "Not evaluated yet";
+        return;
+    }
+
+    const relTime = formatRelativeTime(evaluatedAt);
+    if (timeText) timeText.innerText = `Deep Dive: ${relTime}`;
+    if (scorecardTime) scorecardTime.innerText = `${evaluatedAt.slice(0, 19)} (${relTime})`;
+
+    if (pill) {
+        pill.classList.remove("pending");
+        pill.classList.add("fresh");
+    }
+}
+
 function resetEvaluation() {
+    updateDeepDiveIndicator(null);
+
     // Hide execution plan banner and setup badge
     const banner = document.getElementById("plan-banner");
     if (banner) banner.style.display = "none";
@@ -444,6 +504,7 @@ async function loadSavedEvaluation(symbol) {
         if (data.status === "SUCCESS" && data.data) {
             updateScorecards(data.data);
             updateExecutionPlan(data.data);
+            updateDeepDiveIndicator(data.data.evaluated_at || data.data.created_at);
         } else {
             resetEvaluation();
         }

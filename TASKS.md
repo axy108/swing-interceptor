@@ -86,6 +86,8 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-047**: Sync 4-pillar scorecards with active ticker via `loadSavedEvaluation()` in `src/static/app.js`.
 - [x] **TASK-048**: Add browser URL deep linking (`?symbol=SYM`, `#SYM`) and popstate navigation in `src/static/app.js`.
 - [x] **TASK-049**: Add database and server endpoint tests for deep dive persistence (`tests/test_database.py`, `tests/test_server.py`).
+- [x] **TASK-050**: Add deep dive timestamp pill in toolbar and scorecard header with relative time calculation in `src/static/index.html`, `src/static/style.css`, and `src/static/app.js`.
+
 
 
 

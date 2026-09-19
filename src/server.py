@@ -168,6 +168,8 @@ def run_deep_analysis(symbol: str):
     result = daemon.analyze_ticker(sym)
     if not result:
         raise HTTPException(status_code=500, detail=f"Failed to analyze {sym}.")
+    # Add evaluated_at timestamp
+    result["evaluated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
     # Ensure saved in database
     save_deep_dive_evaluation(sym, result)
     return result

@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     --bg-base: #0a0c10;
     --bg-surface: #11141d;
     --bg-card: rgba(22, 27, 40, 0.75);
@@ -282,6 +282,64 @@ body {
 .tf-btn.active {
     background: var(--color-cyan);
     color: #050b14;
+.deep-dive-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.deep-dive-pill.fresh {
+    background: rgba(0, 210, 255, 0.08);
+    border-color: rgba(0, 210, 255, 0.35);
+    color: var(--color-cyan);
+}
+.deep-dive-pill.fresh i {
+    color: var(--color-cyan);
+}
+
+.deep-dive-pill.pending {
+    background: rgba(255, 189, 46, 0.08);
+    border-color: rgba(255, 189, 46, 0.3);
+    color: var(--color-gold);
+}
+.deep-dive-pill.pending i {
+    color: var(--color-gold);
+}
+
+.scorecard-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 4px 20px;
+}
+
+.scorecard-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.eval-time-badge {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+.eval-time-badge strong {
+    color: var(--color-cyan);
+    font-weight: 600;
 }
 
 /* Chart Canvas */

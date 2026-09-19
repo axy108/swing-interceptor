@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -68,6 +68,11 @@
                 </div>
 
                 <div style="display: flex; gap: 14px; align-items: center;">
+                    <div id="deep-dive-indicator" class="deep-dive-pill pending" title="Timestamp of most recent 4-pillar evaluation for this ticker">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span id="deep-dive-time-text">Deep Dive: Pending</span>
+                    </div>
+
                     <div class="timeframe-group">
                         <button class="tf-btn" data-tf="1h">1H</button>
                         <button class="tf-btn" data-tf="4h">4H</button>
@@ -120,7 +125,18 @@
                 <div id="chart-container"></div>
             </div>
 
-            <!-- 4-Pillar Scorecard Grid -->
+            <!-- 4-Pillar Scorecard Header & Grid -->
+            <div class="scorecard-section-header">
+                <div class="scorecard-title">
+                    <i class="fa-solid fa-layer-group"></i> 4-Pillar Institutional Confluence
+                </div>
+                <div class="scorecard-eval-status">
+                    <span class="eval-time-badge">
+                        <i class="fa-regular fa-clock"></i> Last Deep Dive: <strong id="eval-time-string">Not evaluated yet</strong>
+                    </span>
+                </div>
+            </div>
+
             <div class="scorecard-grid">
                 <!-- Pillar 1: MTF Confluence -->
                 <div class="pillar-card">

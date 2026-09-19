@@ -26,7 +26,7 @@ All 9 phases have been completed and verified:
 6. Automation Daemon & CLI: Asynchronous background monitoring daemon (1h/4h/1d intervals), unified CLI (`python -m src.cli analyze/scan/monitor/watchlist/paper`), and end-to-end integration tests.
 7. Visual Workstation (v1.1): FastAPI backend (`src/server.py`), TradingView Lightweight Charts (`src/static/app.js`), modern glassmorphic dashboard (`src/static/style.css`, `src/static/index.html`), and `serve` CLI command.
 8. Live Market Data Integrity & Lightweight Charts Hardening (v1.1.1): Webull OpenAPI SDK `market_data.get_history_bar` with live credentials, `yfinance` secondary live multi-timeframe feed, descending subquery in `get_bars` SQLite cache, strict unique timestamp enforcement for TradingView Lightweight Charts, real live market prices ($357+ AVGO, $336+ AAPL), and clean UI evaluation/scorecard reset when changing tickers.
-9. Deep Dive Persistence, 4-Pillar Ticker Sync & Deep Linking (v1.1.2): Persistent SQLite `deep_dive_evaluations` table, REST `GET /api/deepdive/{symbol}` endpoint, auto-sync of 4-pillar scorecards per selected ticker, and URL deep linking (`?symbol=SYM` and `#SYM`) with browser history navigation while keeping signals and paper portfolio independent.
+9. Deep Dive Persistence, 4-Pillar Ticker Sync & Deep Linking (v1.1.2): Persistent SQLite `deep_dive_evaluations` table, REST `GET /api/deepdive/{symbol}` endpoint, auto-sync of 4-pillar scorecards per selected ticker, visual evaluation timestamp indicator ("Deep Dive: 5m ago"), and URL deep linking (`?symbol=SYM` and `#SYM`) with browser history navigation while keeping signals and paper portfolio independent.
 
 ---
 
