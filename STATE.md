@@ -2,23 +2,29 @@
 
 **Last Updated:** 2026-09-19  
 **Current Phase:** Phase 7 (v1.1 Visual Workstation) Completed  
-**Active Milestone:** v1.1.0 Visual Workstation with Interactive Charts Production-Ready (27/27 Tests Passing, 100%)  
+**Active Milestone:** v1.1.0 Visual Workstation with Automated Markdown Sync Guardrail (28/28 Tests Passing, 100%)  
+
+---
+
+## 🛡️ Mandatory Workflow Protocol: Atomic Multi-Session Sync
+To guarantee that progress is never lost across sessions and that documentation reflects reality:
+1. **Dual Definition**: Every new milestone/task must be defined in both `ROADMAP.md` (high-level phase) and `TASKS.md` (granular task).
+2. **Implementation & Test**: Develop modular code and verify with automated pytest tests.
+3. **Dual State Update**: Mark `[x]` in **BOTH `ROADMAP.md` and `TASKS.md` simultaneously**, update `STATE.md`.
+4. **Automated Guardrail**: `tests/test_docs_sync.py` runs as part of the automated test suite; if `ROADMAP.md` and `TASKS.md` ever diverge, tests fail immediately.
+5. **Atomic Git Commit**: Stage code and documentation files together in a single commit with Conventional Commits format.
 
 ---
 
 ## 🎯 Current Status
-Phase 7 (v1.1 Visual Workstation) completed:
-1. `src/server.py`: FastAPI server serving static files and REST endpoints (`/api/bars/{symbol}`, `/api/analyze/{symbol}`, `/api/watchlist`, `/api/signals`, `/api/paper/*`, `/api/daemon/*`).
-2. `src/static/index.html` & `style.css`: Modern dark glassmorphic dashboard featuring:
-   - Interactive Candlestick Chart (TradingView Lightweight Charts 4.1.1)
-   - Dynamic Overlays: 200 EMA (gold bounce zone), 50 EMA, 20 EMA, Volume & RVOL histogram
-   - Execution Plan Brackets: Suggested Entry (Cyan), Stop Loss (Red dashed), Profit Target (Emerald dashed)
-   - 4-Pillar Scorecard: Multi-Timeframe Confluence %, Fundamental Quality (1-10), Sector ETF Trend, AI Conviction & Kronos Risk
-   - Watchlist Sidebar & On-Demand Deep-Dive Trigger
-   - Intercepted Signals table & Paper Trading Portfolio tracker with manual close buttons
-   - Daemon start/stop toggle control
-3. `src/cli.py`: Added `serve` command (`python -m src.cli serve --port 8000`).
-4. Tests: 27/27 tests passed (100%).
+All 7 phases have been completed and verified:
+1. Architecture & Persistence: Git repository initialized, multi-session docs (`ROADMAP.md`, `STATE.md`, `TASKS.md`, `DECISIONS.md`), Pydantic settings, and SQLite WAL database.
+2. Market Data & Multi-Timeframe Technicals: Webull OpenAPI client adapter, Yahoo Finance adapter, and MTF indicator engine (EMA 9/20/50/200, ATR-14, RSI-14, MACD, RVOL).
+3. Setups & Fundamentals: 200 EMA Bounce, HTF Trend Pullbacks, Fundamental Quality scoring, Earnings Overreaction Dip Detector, and Sector Momentum analyzer.
+4. AI Conviction & Risk Engine: Kronos Monte Carlo trajectory predictor and DeepSeek API validator with strict Pydantic JSON schema.
+5. High-Capital Sizing & Alerting: $100k-$300k position sizing targeting $5k-$10k profit, Discord rich embeds, and automated paper trading journal.
+6. Automation Daemon & CLI: Asynchronous background monitoring daemon (1h/4h/1d intervals), unified CLI (`python -m src.cli analyze/scan/monitor/watchlist/paper`), and end-to-end integration tests.
+7. Visual Workstation (v1.1): FastAPI backend (`src/server.py`), TradingView Lightweight Charts (`src/static/app.js`), modern glassmorphic dashboard (`src/static/style.css`, `src/static/index.html`), and `serve` CLI command.
 
 ---
 
@@ -26,7 +32,8 @@ Phase 7 (v1.1 Visual Workstation) completed:
 | Component | Status | Notes |
 | :--- | :--- | :--- |
 | Git Repository | ✅ Active | Version controlled with Conventional Commits |
-| Multi-Session Docs | ✅ Up to Date | `ROADMAP.md`, `STATE.md`, `TASKS.md`, `DECISIONS.md` |
+| Multi-Session Docs | ✅ Up to Date | `ROADMAP.md` and `TASKS.md` 100% in sync |
+| Sync Guardrail Test | ✅ Automated | `tests/test_docs_sync.py` prevents divergence |
 | Visual Workstation | ✅ Production | FastAPI + TradingView Lightweight Charts |
 | Interactive Charts | ✅ Production | Candlesticks + EMA 20/50/200 + Volume + Brackets |
 | 4-Pillar Scorecards | ✅ Production | MTF + Fundamentals + Sector + AI/Kronos |
@@ -35,10 +42,11 @@ Phase 7 (v1.1 Visual Workstation) completed:
 | Market Data Layer | ✅ Production | Webull OpenAPI SDK + Yahoo Finance |
 | AI Conviction Gate | ✅ Production | Kronos Monte Carlo + DeepSeek API |
 | Paper Trading | ✅ Production | Automated order tracking with manual close |
-| Test Suite | ✅ 27/27 Passed | 100% pytest pass rate |
+| Test Suite | ✅ 28/28 Passed | 100% pytest pass rate |
 
 ---
 
 ## ⏭️ Operational Usage
-- Start Visual Workstation Web App: `python -m src.cli serve --port 8000`
+- Launch Visual Workstation Web App: `python -m src.cli serve --port 8000`
 - Open in browser: `http://localhost:8000`
+- CLI On-Demand Analysis: `python -m src.cli analyze AAPL`
