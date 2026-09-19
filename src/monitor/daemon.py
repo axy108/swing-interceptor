@@ -10,7 +10,8 @@ from src.database import (
     get_active_watchlist,
     add_watchlist_ticker,
     save_signal,
-    record_telemetry_event
+    record_telemetry_event,
+    save_deep_dive_evaluation
 )
 from src.data.webull_client import WebullClientAdapter
 from src.data.yfinance_client import YahooFinanceAdapter
@@ -111,14 +112,29 @@ class SwingMonitoringDaemon:
 
         if not triggered_setup:
             logger.debug(f"{symbol}: No quantitative setup triggered at current price (${curr_price:.2f}).")
-            return {
+            kronos_forecast = self.kronos.forecast_trajectory(
+                bars_1d,
+                setup_direction="LONG",
+                forecast_horizon=10,
+                num_simulations=100
+            )
+            eval_score = round(min(10.0, (fund_eval["quality_score"] * 0.4 + (mtf_confluence["score_pct"] / 10.0) * 0.3 + sector_trend["sector_strength_score"] * 0.3)), 1)
+            result = {
                 "symbol": symbol,
                 "current_price": curr_price,
                 "triggered": False,
                 "mtf_confluence": mtf_confluence,
                 "fundamental_eval": fund_eval,
-                "sector_trend": sector_trend
+                "sector_trend": sector_trend,
+                "kronos": kronos_forecast,
+                "ai_result": {
+                    "confidence_score": eval_score,
+                    "status": "WATCHLIST",
+                    "rationale": f"Monitoring {symbol}. Multi-timeframe context: {mtf_confluence['daily_context']}. Awaiting optimal swing setup trigger."
+                }
             }
+            save_deep_dive_evaluation(symbol, result, db_path=self.db_path)
+            return result
 
         logger.info(f"? Setup TRIGGERED for {symbol}: {triggered_setup['setup_name']}!")
 
@@ -227,7 +243,7 @@ class SwingMonitoringDaemon:
             db_path=self.db_path
         )
 
-        return {
+        result = {
             "symbol": symbol,
             "current_price": curr_price,
             "triggered": True,
@@ -239,6 +255,8 @@ class SwingMonitoringDaemon:
             "fundamental_eval": fund_eval,
             "sector_trend": sector_trend
         }
+        save_deep_dive_evaluation(symbol, result, db_path=self.db_path)
+        return result
 
     def run_scan_cycle(self) -> List[Dict[str, Any]]:
         """Executes a complete scan cycle across all actively tracked watchlist symbols."""

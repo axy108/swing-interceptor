@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from fastapi.testclient import TestClient
 from src.server import app
 
@@ -50,3 +50,31 @@ def test_paper_portfolio_endpoints(client):
 def test_serve_index_html(client):
     res = client.get("/")
     assert res.status_code == 200
+
+def test_deepdive_endpoint(client):
+    # Test un-evaluated symbol
+    res_none = client.get("/api/deepdive/NONEXISTENT")
+    assert res_none.status_code == 200
+    assert res_none.json()["status"] == "NOT_FOUND"
+
+    # Seed an evaluation
+    from src.database import save_deep_dive_evaluation
+    eval_payload = {
+        "symbol": "MSFT",
+        "current_price": 493.78,
+        "triggered": False,
+        "mtf_confluence": {"score_pct": 75.0, "daily_context": "ABOVE_EMA200"},
+        "fundamental_eval": {"quality_score": 9.2},
+        "sector_trend": {"sector_strength_score": 8.5},
+        "ai_result": {"confidence_score": 8.5, "status": "WATCHLIST"}
+    }
+    save_deep_dive_evaluation("MSFT", eval_payload)
+
+    # Query via endpoint
+    res_found = client.get("/api/deepdive/MSFT")
+    assert res_found.status_code == 200
+    data = res_found.json()
+    assert data["status"] == "SUCCESS"
+    assert data["symbol"] == "MSFT"
+    assert data["data"]["fundamental_eval"]["quality_score"] == 9.2
+

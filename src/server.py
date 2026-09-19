@@ -15,7 +15,9 @@ from src.database import (
     get_active_watchlist,
     add_watchlist_ticker,
     get_db_connection,
-    init_database
+    init_database,
+    get_latest_deep_dive_evaluation,
+    save_deep_dive_evaluation
 )
 from src.data.webull_client import WebullClientAdapter
 from src.analysis.technical import calculate_technical_indicators
@@ -160,12 +162,23 @@ def get_chart_bars(symbol: str, timeframe: str = "1d", count: int = 250):
 
 @app.get("/api/analyze/{symbol}")
 def run_deep_analysis(symbol: str):
-    """Executes the full 4-pillar deep dive on demand."""
+    """Executes the full 4-pillar deep dive on demand and persists it."""
     sym = symbol.upper().strip()
     result = daemon.analyze_ticker(sym)
     if not result:
         raise HTTPException(status_code=500, detail=f"Failed to analyze {sym}.")
+    # Ensure saved in database
+    save_deep_dive_evaluation(sym, result)
     return result
+
+@app.get("/api/deepdive/{symbol}")
+def get_saved_deep_dive(symbol: str):
+    """Retrieves the latest persisted 4-pillar deep dive evaluation from SQLite."""
+    sym = symbol.upper().strip()
+    evaluation = get_latest_deep_dive_evaluation(sym)
+    if not evaluation:
+        return {"status": "NOT_FOUND", "symbol": sym, "data": None}
+    return {"status": "SUCCESS", "symbol": sym, "data": evaluation}
 
 @app.get("/api/signals")
 def get_recent_signals(limit: int = 25):

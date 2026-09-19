@@ -1,4 +1,4 @@
-﻿import os
+import os
 import tempfile
 import pytest
 import pandas as pd
@@ -9,7 +9,9 @@ from src.database import (
     save_signal,
     add_watchlist_ticker,
     get_active_watchlist,
-    record_telemetry_event
+    record_telemetry_event,
+    save_deep_dive_evaluation,
+    get_latest_deep_dive_evaluation
 )
 
 @pytest.fixture
@@ -83,3 +85,44 @@ def test_telemetry_recording(temp_db):
         details="Unit test telemetry event",
         db_path=temp_db
     )
+
+def test_deep_dive_evaluation_persistence(temp_db):
+    eval_data = {
+        "symbol": "AAPL",
+        "current_price": 336.13,
+        "triggered": True,
+        "signal": {
+            "setup_name": "EMA 200 Swing Bounce",
+            "direction": "LONG",
+            "suggested_entry": 335.50
+        },
+        "mtf_confluence": {
+            "score_pct": 85.0,
+            "weekly_trend": "BULLISH"
+        },
+        "fundamental_eval": {
+            "quality_score": 9.5,
+            "tier": "TIER_1_BLUE_CHIP"
+        },
+        "sector_trend": {
+            "sector_strength_score": 8.0,
+            "sector_status": "BULLISH_EXPANSION"
+        },
+        "ai_result": {
+            "confidence_score": 9.0,
+            "status": "APPROVED",
+            "rationale": "Strong EMA 200 bounce"
+        }
+    }
+
+    eval_id = save_deep_dive_evaluation("AAPL", eval_data, db_path=temp_db)
+    assert eval_id > 0
+
+    retrieved = get_latest_deep_dive_evaluation("AAPL", db_path=temp_db)
+    assert retrieved is not None
+    assert retrieved["symbol"] == "AAPL"
+    assert retrieved["triggered"] is True
+    assert retrieved["fundamental_eval"]["quality_score"] == 9.5
+    assert retrieved["ai_result"]["confidence_score"] == 9.0
+    assert "evaluated_at" in retrieved
+

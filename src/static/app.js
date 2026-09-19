@@ -13,13 +13,54 @@ let ema200Series = null;
 let activePriceLines = [];
 
 document.addEventListener("DOMContentLoaded", () => {
+    // Detect deep link ticker from URL (e.g. ?symbol=NVDA or #NVDA)
+    const initialSym = getInitialSymbolFromUrl();
+    if (initialSym) {
+        currentSymbol = initialSym;
+    }
+
     initChart();
     setupEventListeners();
     refreshAll();
     
+    // Support browser Back/Forward navigation with deep links
+    window.addEventListener("popstate", () => {
+        const sym = getInitialSymbolFromUrl() || "AAPL";
+        if (sym !== currentSymbol) {
+            selectTicker(sym);
+        }
+    });
+
     // Auto-refresh status & tables every 6 seconds
     setInterval(pollSystemStatus, 6000);
 });
+
+function getInitialSymbolFromUrl() {
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramSymbol = urlParams.get("symbol") || urlParams.get("ticker");
+        if (paramSymbol) return paramSymbol.trim().toUpperCase();
+
+        const hash = window.location.hash.replace("#", "").trim().toUpperCase();
+        if (hash && hash.length <= 6 && !hash.includes("/")) {
+            return hash;
+        }
+    } catch (e) {
+        console.warn("Could not parse deep link URL:", e);
+    }
+    return null;
+}
+
+function updateUrlDeepLink(symbol) {
+    try {
+        const url = new URL(window.location);
+        url.searchParams.set("symbol", symbol);
+        window.history.replaceState({ symbol }, "", url.toString());
+    } catch (e) {
+        // Fallback for non-standard environments
+        window.location.hash = symbol;
+    }
+}
 
 function initChart() {
     const container = document.getElementById("chart-container");
@@ -153,7 +194,7 @@ function setupEventListeners() {
 async function refreshAll() {
     await pollSystemStatus();
     await loadWatchlist();
-    await loadChartData(currentSymbol, currentTimeframe);
+    await selectTicker(currentSymbol);
     await loadSignals();
     await loadPaperTrades();
 }
@@ -368,12 +409,11 @@ function resetEvaluation() {
     if (aiDecision) aiDecision.innerText = "--";
 }
 
-function selectTicker(symbol) {
+async function selectTicker(symbol) {
     const sym = symbol.trim().toUpperCase();
     currentSymbol = sym;
-    resetEvaluation();
 
-    // Update active highlight in watchlist
+    // 1. Update active highlight in watchlist
     document.querySelectorAll(".watchlist-item").forEach((el) => {
         const symEl = el.querySelector(".item-symbol");
         if (symEl && symEl.innerText.trim().toUpperCase() === sym) {
@@ -383,7 +423,34 @@ function selectTicker(symbol) {
         }
     });
 
-    loadChartData(currentSymbol, currentTimeframe);
+    // 2. Update URL deep link for direct access & sharing
+    updateUrlDeepLink(sym);
+
+    // 3. Load chart data
+    await loadChartData(currentSymbol, currentTimeframe);
+
+    // 4. Fetch and sync 4-Pillar evaluation from database
+    await loadSavedEvaluation(sym);
+}
+
+async function loadSavedEvaluation(symbol) {
+    try {
+        const res = await fetch(`/api/deepdive/${encodeURIComponent(symbol)}`);
+        if (!res.ok) {
+            resetEvaluation();
+            return;
+        }
+        const data = await res.json();
+        if (data.status === "SUCCESS" && data.data) {
+            updateScorecards(data.data);
+            updateExecutionPlan(data.data);
+        } else {
+            resetEvaluation();
+        }
+    } catch (e) {
+        console.warn("Could not load saved deep dive for " + symbol + ":", e);
+        resetEvaluation();
+    }
 }
 
 async function loadWatchlist() {

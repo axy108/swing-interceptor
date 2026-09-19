@@ -76,4 +76,16 @@ This file tracks every atomic task, test status, and implementation detail acros
 - [x] **TASK-041**: Purge synthetic mock cache from `data/swing_interceptor.db` and verify live prices across blue chips (`AVGO`, `AAPL`, `MSFT`, `NVDA`, `GOOGL`, `TSLA`).
 - [x] **TASK-042**: Implement `resetEvaluation()` and `selectTicker()` in `src/static/app.js` to hide execution plan banner and reset scorecards upon ticker change.
 
+---
+
+## Phase 9: Deep Dive Persistence, 4-Pillar Ticker Sync & Deep Linking
+- [x] **TASK-043**: Create `deep_dive_evaluations` table in SQLite schema (`src/database.py`).
+- [x] **TASK-044**: Implement `save_deep_dive_evaluation` and `get_latest_deep_dive_evaluation` in `src/database.py`.
+- [x] **TASK-045**: Connect daemon and server deep dive execution to automatically persist evaluation records (`src/monitor/daemon.py`, `src/server.py`).
+- [x] **TASK-046**: Add `GET /api/deepdive/{symbol}` REST endpoint in `src/server.py`.
+- [x] **TASK-047**: Sync 4-pillar scorecards with active ticker via `loadSavedEvaluation()` in `src/static/app.js`.
+- [x] **TASK-048**: Add browser URL deep linking (`?symbol=SYM`, `#SYM`) and popstate navigation in `src/static/app.js`.
+- [x] **TASK-049**: Add database and server endpoint tests for deep dive persistence (`tests/test_database.py`, `tests/test_server.py`).
+
+
 

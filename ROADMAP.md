@@ -65,6 +65,13 @@ An autonomous swing-trading platform tailored for $100K–$300K positions in US 
 - [x] Purge obsolete synthetic mock cache from database and verify live market prices (AVGO at ~$357+, AAPL at ~$336+)
 - [x] Add auto-reset of deep-dive evaluation banner and 4-pillar scorecards when switching tickers
 
+### 💾 Phase 9: Deep Dive Persistence, 4-Pillar Ticker Sync & Deep Linking (Completed ✅)
+- [x] Create persistent `deep_dive_evaluations` SQLite table storing complete multi-pillar evaluation payloads
+- [x] Implement `save_deep_dive_evaluation` and `get_latest_deep_dive_evaluation` in database layer
+- [x] Expose `GET /api/deepdive/{symbol}` REST endpoint to consult past evaluations on demand
+- [x] Automatically sync 4-pillar scorecards with the active ticker selected on the left
+- [x] Implement URL deep linking (`?symbol=SYM` and `#SYM`) with browser history navigation while keeping signals and paper portfolio independent
+
 ---
 
 ## 🚀 Future Roadmap & Enhancements (v1.2+)

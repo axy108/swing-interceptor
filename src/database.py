@@ -162,6 +162,23 @@ def _create_tables(conn: sqlite3.Connection) -> None:
     );
     """)
 
+    # 8. Saved Deep Dive Evaluations (Persistent Multi-Pillar Analysis)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS deep_dive_evaluations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        symbol TEXT NOT NULL,
+        setup_name TEXT,
+        triggered INTEGER DEFAULT 0,
+        score_pct REAL,
+        quality_score REAL,
+        sector_score REAL,
+        ai_conviction_score REAL,
+        full_payload TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_eval_sym_created ON deep_dive_evaluations (symbol, created_at DESC);")
+
     conn.commit()
 
 def init_database(db_path: Optional[str] = None) -> None:
@@ -316,3 +333,70 @@ def get_active_watchlist(db_path: Optional[str] = None) -> List[str]:
     rows = cursor.fetchall()
     conn.close()
     return [r[0] for r in rows]
+
+def save_deep_dive_evaluation(symbol: str, data: Dict[str, Any], db_path: Optional[str] = None) -> int:
+    """Saves a complete 4-pillar deep dive evaluation into the database for instant recall."""
+    import json
+    conn = get_db_connection(db_path)
+    cursor = conn.cursor()
+
+    sym = symbol.upper().strip()
+    triggered = 1 if data.get("triggered") else 0
+    sig = data.get("signal") or {}
+    setup_name = sig.get("setup_name") if triggered else (data.get("setup_name") or "None")
+
+    mtf = data.get("mtf_confluence") or {}
+    score_pct = float(mtf.get("score_pct", 0.0) or 0.0)
+
+    fund = data.get("fundamental_eval") or {}
+    quality_score = float(fund.get("quality_score", 0.0) or 0.0)
+
+    sector = data.get("sector_trend") or {}
+    sector_score = float(sector.get("sector_strength_score", 0.0) or 0.0)
+
+    ai = data.get("ai_result") or {}
+    ai_conviction = float(ai.get("confidence_score", 0.0) or 0.0)
+
+    payload_str = json.dumps(data)
+
+    cursor.execute("""
+    INSERT INTO deep_dive_evaluations (
+        symbol, setup_name, triggered, score_pct, quality_score,
+        sector_score, ai_conviction_score, full_payload
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+    """, (
+        sym, setup_name, triggered, score_pct, quality_score,
+        sector_score, ai_conviction, payload_str
+    ))
+
+    eval_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return eval_id
+
+def get_latest_deep_dive_evaluation(symbol: str, db_path: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Retrieves the most recent saved 4-pillar deep dive evaluation for a symbol."""
+    import json
+    conn = get_db_connection(db_path)
+    cursor = conn.cursor()
+    cursor.execute("""
+    SELECT full_payload, created_at
+    FROM deep_dive_evaluations
+    WHERE symbol = ?
+    ORDER BY created_at DESC
+    LIMIT 1;
+    """, (symbol.upper().strip(),))
+    row = cursor.fetchone()
+    conn.close()
+
+    if not row:
+        return None
+
+    try:
+        data = json.loads(row[0])
+        data["evaluated_at"] = str(row[1])
+        return data
+    except Exception as e:
+        logger.error(f"Error deserializing deep dive evaluation for {symbol}: {str(e)}")
+        return None
+
